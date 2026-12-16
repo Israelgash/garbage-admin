@@ -1,0 +1,56 @@
+// One place that says which role may open which page.
+export const ROLES = {
+  ADMIN: "ADMIN",
+  FINANCE: "FINANCE",
+  OPERATIONS: "OPERATIONS",
+} as const;
+
+export type RoleName = (typeof ROLES)[keyof typeof ROLES];
+
+export const ROUTES = {
+  home: "/",
+  login: "/login",
+  dashboard: "/dashboard",
+  customers: "/customers",
+  areas: "/areas",
+  bills: "/bills",
+  payments: "/payments",
+  finance: "/finance",
+  messages: "/messages",
+  users: "/users",
+} as const;
+
+export const API_ROUTES = {
+  login: "/api/auth/login",
+  logout: "/api/auth/logout",
+} as const;
+
+const ALL_ROLES: RoleName[] = [ROLES.ADMIN, ROLES.FINANCE, ROLES.OPERATIONS];
+
+export const ROUTE_ACCESS: { path: string; roles: RoleName[] }[] = [
+  { path: ROUTES.dashboard, roles: ALL_ROLES },
+  { path: ROUTES.customers, roles: ALL_ROLES },
+  { path: ROUTES.areas, roles: [ROLES.ADMIN, ROLES.OPERATIONS] },
+  { path: ROUTES.bills, roles: [ROLES.ADMIN, ROLES.FINANCE] },
+  { path: ROUTES.payments, roles: [ROLES.ADMIN, ROLES.FINANCE] },
+  { path: ROUTES.finance, roles: [ROLES.ADMIN, ROLES.FINANCE] },
+  { path: ROUTES.messages, roles: [ROLES.ADMIN, ROLES.OPERATIONS] },
+  { path: ROUTES.users, roles: [ROLES.ADMIN] },
+];
+
+export function isRoleName(value: unknown): value is RoleName {
+  return typeof value === "string" && ALL_ROLES.includes(value as RoleName);
+}
+
+// Default deny: a page that is not in the table above is closed to everyone.
+export function canAccess(role: RoleName, pathname: string): boolean {
+  return ROUTE_ACCESS.some(
+    (rule) =>
+      (pathname === rule.path || pathname.startsWith(rule.path + "/")) &&
+      rule.roles.includes(role),
+  );
+}
+
+export function allowedRoutes(role: RoleName) {
+  return ROUTE_ACCESS.filter((rule) => rule.roles.includes(role));
+}
