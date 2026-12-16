@@ -24,6 +24,8 @@ export const API_ROUTES = {
   login: "/api/auth/login",
   logout: "/api/auth/logout",
   areas: "/api/areas",
+  customers: "/api/customers",
+  customerOptions: "/api/customers/options",
 } as const;
 
 const ALL_ROLES: RoleName[] = [ROLES.ADMIN, ROLES.FINANCE, ROLES.OPERATIONS];
@@ -38,6 +40,13 @@ export const ROUTE_ACCESS: { path: string; roles: RoleName[] }[] = [
   { path: ROUTES.messages, roles: [ROLES.ADMIN, ROLES.OPERATIONS] },
   { path: ROUTES.users, roles: [ROLES.ADMIN] },
 ];
+
+// Everyone can see customers; only these roles can add or change them.
+export const CUSTOMER_EDIT_ROLES: RoleName[] = [ROLES.ADMIN, ROLES.OPERATIONS];
+
+export function canEditCustomers(role: RoleName): boolean {
+  return CUSTOMER_EDIT_ROLES.includes(role);
+}
 
 export function isRoleName(value: unknown): value is RoleName {
   return typeof value === "string" && ALL_ROLES.includes(value as RoleName);
