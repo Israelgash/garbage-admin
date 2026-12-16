@@ -1,0 +1,93 @@
+import type { BillStatus } from "@/generated/prisma/enums";
+import { db } from "@/lib/db";
+
+export type BillFilters = {
+  billingMonth?: Date;
+  status?: BillStatus;
+  areaId?: string;
+  q?: string;
+};
+
+const billInclude = {
+  customer: {
+    select: {
+      id: true,
+      name: true,
+      whatsappNumber: true,
+      area: { select: { id: true, name: true } },
+      plan: { select: { id: true, name: true } },
+    },
+  },
+  payments: {
+    select: { amount: true },
+  },
+} as const;
+
+export function listByCompany(companyId: string, filters: BillFilters) {
+  return db.bill.findMany({
+    where: {
+      companyId,
+      ...(filters.billingMonth ? { billingMonth: filters.billingMonth } : {}),
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.areaId || filters.q
+        ? {
+            customer: {
+              ...(filters.areaId ? { areaId: filters.areaId } : {}),
+              ...(filters.q
+                ? {
+                    OR: [
+                      { name: { contains: filters.q, mode: "insensitive" as const } },
+                      { whatsappNumber: { contains: filters.q } },
+                    ],
+                  }
+                : {}),
+            },
+          }
+        : {}),
+    },
+    include: billInclude,
+    orderBy: [{ billingMonth: "desc" }, { customer: { name: "asc" } }],
+    take: 500,
+  });
+}
+
+export function findById(companyId: string, id: string) {
+  return db.bill.findFirst({
+    where: { id, companyId },
+    include: billInclude,
+  });
+}
+
+export function listActiveCustomersWithPlan(companyId: string) {
+  return db.customer.findMany({
+    where: { companyId, isActive: true },
+    select: {
+      id: true,
+      plan: { select: { monthlyRate: true } },
+    },
+  });
+}
+
+export function listBilledCustomerIdsForMonth(companyId: string, billingMonth: Date) {
+  return db.bill.findMany({
+    where: { companyId, billingMonth },
+    select: { customerId: true },
+  });
+}
+
+export function createBatch(
+  bills: {
+    companyId: string;
+    customerId: string;
+    billingMonth: Date;
+    amount: number;
+    dueDate: Date;
+    status: BillStatus;
+    createdById: string;
+  }[],
+) {
+  return db.bill.createMany({
+    data: bills,
+    skipDuplicates: true,
+  });
+}
