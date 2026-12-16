@@ -104,6 +104,26 @@ export const STRINGS = {
     SATURDAY: "Saturday",
     SUNDAY: "Sunday",
   } as Record<string, string>,
+  messages: {
+    title: "Messages",
+    testTitle: "WhatsApp test send (W1 / W2)",
+    testDescription: "Verify your Meta Cloud API credentials and approved templates by sending a test message to your own phone.",
+    phoneLabel: "Recipient WhatsApp number",
+    phoneHint: "Include country code, for example +260971234567 (must be in your Meta test recipient list during sandbox).",
+    templateLabel: "Template",
+    previewLabel: "Template body preview",
+    sendTest: "Send test message",
+    sending: "Sending...",
+    sentSuccess: (templateName: string, to: string, id: string) =>
+      `Sent "${templateName}" to ${to}${id ? ` (Message ID: ${id})` : ""}.`,
+    errors: {
+      notConfigured: "WhatsApp API is not configured. Set WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID in environment variables.",
+      invalidPhone: "Enter a valid WhatsApp number with country code, for example +260971234567.",
+      invalidTemplate: "Choose a valid WhatsApp template.",
+      providerPrefix: "Meta WhatsApp API error",
+      sendFailed: "Failed to send WhatsApp message.",
+    },
+  },
   logout: "Log out",
   placeholder: "This page is built in a later task.",
   nav: {

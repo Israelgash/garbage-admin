@@ -26,6 +26,7 @@ export const API_ROUTES = {
   areas: "/api/areas",
   customers: "/api/customers",
   customerOptions: "/api/customers/options",
+  whatsappTest: "/api/whatsapp/test",
 } as const;
 
 const ALL_ROLES: RoleName[] = [ROLES.ADMIN, ROLES.FINANCE, ROLES.OPERATIONS];
