@@ -13,6 +13,7 @@ export const ROUTES = {
   dashboard: "/dashboard",
   customers: "/customers",
   areas: "/areas",
+  plans: "/plans",
   bills: "/bills",
   payments: "/payments",
   finance: "/finance",
@@ -26,6 +27,7 @@ export const API_ROUTES = {
   areas: "/api/areas",
   customers: "/api/customers",
   customerOptions: "/api/customers/options",
+  plans: "/api/plans",
   whatsappTest: "/api/whatsapp/test",
 } as const;
 
@@ -35,6 +37,7 @@ export const ROUTE_ACCESS: { path: string; roles: RoleName[] }[] = [
   { path: ROUTES.dashboard, roles: ALL_ROLES },
   { path: ROUTES.customers, roles: ALL_ROLES },
   { path: ROUTES.areas, roles: [ROLES.ADMIN, ROLES.OPERATIONS] },
+  { path: ROUTES.plans, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.bills, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.payments, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.finance, roles: [ROLES.ADMIN, ROLES.FINANCE] },
