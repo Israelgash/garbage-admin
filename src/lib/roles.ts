@@ -23,6 +23,7 @@ export const ROUTES = {
 export const API_ROUTES = {
   login: "/api/auth/login",
   logout: "/api/auth/logout",
+  areas: "/api/areas",
 } as const;
 
 const ALL_ROLES: RoleName[] = [ROLES.ADMIN, ROLES.FINANCE, ROLES.OPERATIONS];
