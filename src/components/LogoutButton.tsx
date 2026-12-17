@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/FormControls";
 import { API_ROUTES, ROUTES } from "@/lib/roles";
 import { STRINGS } from "@/lib/strings";
 
@@ -14,8 +15,8 @@ export default function LogoutButton() {
   }
 
   return (
-    <button type="button" onClick={handleLogout} className="rounded border px-3 py-1">
+    <Button type="button" variant="secondary" onClick={handleLogout} className="w-full">
       {STRINGS.logout}
-    </button>
+    </Button>
   );
 }

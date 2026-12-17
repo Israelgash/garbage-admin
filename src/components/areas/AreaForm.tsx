@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ErrorAlert } from "@/components/ui/Alert";
+import { Button, FormField, Input, Select } from "@/components/ui/FormControls";
 import { STRINGS } from "@/lib/strings";
 import { WEEKDAYS } from "@/lib/weekdays";
 
@@ -34,38 +36,28 @@ export default function AreaForm({ initial, submitLabel, onSubmit, onCancel }: P
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-3">
-      <label className="flex flex-col gap-1">
-        {STRINGS.areas.nameLabel}
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="rounded border bg-transparent p-2"
-        />
-      </label>
-      <label className="flex flex-col gap-1">
-        {STRINGS.areas.dayLabel}
-        <select
-          value={collectionDay}
-          onChange={(e) => setCollectionDay(e.target.value)}
-          className="rounded border bg-transparent p-2"
-        >
+    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-4">
+      <FormField label={STRINGS.areas.nameLabel}>
+        <Input value={name} onChange={(e) => setName(e.target.value)} />
+      </FormField>
+      <FormField label={STRINGS.areas.dayLabel}>
+        <Select value={collectionDay} onChange={(e) => setCollectionDay(e.target.value)}>
           {WEEKDAYS.map((day) => (
             <option key={day} value={day}>
               {STRINGS.weekdays[day]}
             </option>
           ))}
-        </select>
-      </label>
-      {error && <p role="alert">{error}</p>}
+        </Select>
+      </FormField>
+      <ErrorAlert message={error} />
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className="rounded border px-3 py-2">
+        <Button type="submit" disabled={saving}>
           {saving ? STRINGS.areas.saving : submitLabel}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded border px-3 py-2">
+          <Button type="button" variant="secondary" onClick={onCancel}>
             {STRINGS.areas.cancel}
-          </button>
+          </Button>
         )}
       </div>
     </form>

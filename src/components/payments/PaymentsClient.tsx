@@ -6,6 +6,12 @@ import PaymentForm, {
   type OpenBillOption,
   type PaymentFormValues,
 } from "@/components/payments/PaymentForm";
+import { ErrorAlert, StatusAlert } from "@/components/ui/Alert";
+import { Card } from "@/components/ui/Card";
+import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
+import { buttonClassName, FormField, Input, Select } from "@/components/ui/FormControls";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { BillStatusBadge } from "@/components/ui/StatusBadge";
 import { formatMonthLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { API_ROUTES, ROUTES } from "@/lib/roles";
@@ -98,21 +104,18 @@ export default function PaymentsClient({ initialBillId }: { initialBillId?: stri
   }
 
   return (
-    <main className="flex flex-col gap-6 p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{text.title}</h1>
-        <div className="flex gap-4">
-          <Link href={ROUTES.bills} className="underline">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={text.title}
+        actions={
+          <Link href={ROUTES.bills} className={buttonClassName("secondary")}>
             {STRINGS.nav[ROUTES.bills]}
           </Link>
-          <Link href={ROUTES.dashboard} className="underline">
-            {STRINGS.nav[ROUTES.dashboard]}
-          </Link>
-        </div>
-      </div>
+        }
+      />
 
-      <section className="flex max-w-2xl flex-col gap-3 rounded border p-5">
-        <h2 className="text-lg font-semibold">{text.formTitle}</h2>
+      <Card>
+        <h2 className="mb-4 text-lg font-semibold text-foreground">{text.formTitle}</h2>
         {!loading && (
           <PaymentForm
             key={`${initialBillId ?? "default"}-${openBills.map((b) => b.id + b.balance).join(",")}`}
@@ -121,80 +124,76 @@ export default function PaymentsClient({ initialBillId }: { initialBillId?: stri
             onSubmit={handleRecordPayment}
           />
         )}
-        {successMessage && <p role="status">{successMessage}</p>}
-      </section>
+        <div className="mt-3">
+          <StatusAlert message={successMessage} />
+        </div>
+      </Card>
 
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="flex flex-col gap-1">
-          {text.filterMethodLabel}
-          <select
-            value={filterMethod}
-            onChange={(e) => setFilterMethod(e.target.value)}
-            className="rounded border bg-transparent p-2"
-          >
-            {METHOD_OPTIONS.map((value) => (
-              <option key={value || "all"} value={value}>
-                {value ? text.methods[value] : text.allMethods}
-              </option>
-            ))}
-          </select>
-        </label>
+      <Card>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label={text.filterMethodLabel}>
+            <Select value={filterMethod} onChange={(e) => setFilterMethod(e.target.value)}>
+              {METHOD_OPTIONS.map((value) => (
+                <option key={value || "all"} value={value}>
+                  {value ? text.methods[value] : text.allMethods}
+                </option>
+              ))}
+            </Select>
+          </FormField>
 
-        <label className="flex flex-col gap-1">
-          {text.searchLabel}
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="rounded border bg-transparent p-2"
-          />
-        </label>
-      </div>
+          <FormField label={text.searchLabel}>
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} />
+          </FormField>
+        </div>
+      </Card>
 
-      {loading && <p>{text.loading}</p>}
-      {loadError && <p role="alert">{loadError}</p>}
-      {!loading && !loadError && payments.length === 0 && <p>{text.empty}</p>}
+      {loading && <p className="text-sm text-muted">{text.loading}</p>}
+      <ErrorAlert message={loadError} />
+      {!loading && !loadError && payments.length === 0 && (
+        <Card>
+          <p className="text-sm text-muted">{text.empty}</p>
+        </Card>
+      )}
 
       {payments.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr>
-                <th className="border-b p-2">{text.columnDate}</th>
-                <th className="border-b p-2">{text.columnCustomer}</th>
-                <th className="border-b p-2">{text.columnMonth}</th>
-                <th className="border-b p-2">{text.columnAmount}</th>
-                <th className="border-b p-2">{text.columnMethod}</th>
-                <th className="border-b p-2">{text.columnReference}</th>
-                <th className="border-b p-2">{text.columnStatus}</th>
-                <th className="border-b p-2">{text.columnRecordedBy}</th>
+        <DataTable>
+          <TableHead>
+            <tr>
+              <Th>{text.columnDate}</Th>
+              <Th>{text.columnCustomer}</Th>
+              <Th>{text.columnMonth}</Th>
+              <Th>{text.columnAmount}</Th>
+              <Th>{text.columnMethod}</Th>
+              <Th>{text.columnReference}</Th>
+              <Th>{text.columnStatus}</Th>
+              <Th>{text.columnRecordedBy}</Th>
+            </tr>
+          </TableHead>
+          <tbody>
+            {payments.map((payment) => (
+              <tr key={payment.id} className="hover:bg-surface-muted/40">
+                <Td className="font-mono text-xs">{payment.paidAt}</Td>
+                <Td className="font-medium">
+                  <Link
+                    href={`${ROUTES.customers}/${payment.customerId}/statement`}
+                    className="text-primary hover:underline"
+                  >
+                    {payment.customerName}
+                  </Link>
+                </Td>
+                <Td>{formatMonthLabel(payment.billingMonth)}</Td>
+                <Td className="font-mono tabular-nums">{formatMoney(payment.amount)}</Td>
+                <Td>{text.methods[payment.method] ?? payment.method}</Td>
+                <Td className="font-mono text-xs">{payment.reference || "—"}</Td>
+                <Td>
+                  <BillStatusBadge status={payment.billStatus} />
+                </Td>
+                <Td className="text-muted">{payment.recordedByName}</Td>
               </tr>
-            </thead>
-            <tbody>
-              {payments.map((payment) => (
-                <tr key={payment.id}>
-                  <td className="border-b p-2">{payment.paidAt}</td>
-                  <td className="border-b p-2">
-                    <Link
-                      href={`${ROUTES.customers}/${payment.customerId}/statement`}
-                      className="underline"
-                    >
-                      {payment.customerName}
-                    </Link>
-                  </td>
-                  <td className="border-b p-2">{formatMonthLabel(payment.billingMonth)}</td>
-                  <td className="border-b p-2">{formatMoney(payment.amount)}</td>
-                  <td className="border-b p-2">{text.methods[payment.method] ?? payment.method}</td>
-                  <td className="border-b p-2">{payment.reference || "—"}</td>
-                  <td className="border-b p-2">
-                    {STRINGS.bills.statuses[payment.billStatus] ?? payment.billStatus}
-                  </td>
-                  <td className="border-b p-2">{payment.recordedByName}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
       )}
-    </main>
+    </div>
   );
 }

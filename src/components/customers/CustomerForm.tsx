@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ErrorAlert } from "@/components/ui/Alert";
+import { Button, FormField, Input, Select } from "@/components/ui/FormControls";
 import type { CustomerOptions } from "@/lib/customerTypes";
 import { STRINGS } from "@/lib/strings";
 
@@ -55,80 +57,60 @@ export default function CustomerForm({ options, initial, submitLabel, onSubmit, 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-3">
-      <label className="flex flex-col gap-1">
-        {text.nameLabel}
-        <input
-          value={values.name}
-          onChange={(e) => setField("name", e.target.value)}
-          className="rounded border bg-transparent p-2"
-        />
-      </label>
-      <label className="flex flex-col gap-1">
-        {text.numberLabel}
-        <input
+    <form onSubmit={handleSubmit} className="flex max-w-lg flex-col gap-4">
+      <FormField label={text.nameLabel}>
+        <Input value={values.name} onChange={(e) => setField("name", e.target.value)} />
+      </FormField>
+      <FormField label={text.numberLabel} hint={text.numberHint}>
+        <Input
           value={values.whatsappNumber}
           onChange={(e) => setField("whatsappNumber", e.target.value)}
           inputMode="tel"
-          className="rounded border bg-transparent p-2"
         />
-        <span className="text-sm">{text.numberHint}</span>
-      </label>
-      <label className="flex flex-col gap-1">
-        {text.addressLabel}
-        <input
-          value={values.address}
-          onChange={(e) => setField("address", e.target.value)}
-          className="rounded border bg-transparent p-2"
-        />
-      </label>
-      <label className="flex flex-col gap-1">
-        {text.areaLabel}
-        <select
-          value={values.areaId}
-          onChange={(e) => setField("areaId", e.target.value)}
-          className="rounded border bg-transparent p-2"
-        >
-          {options.areas.map((area) => (
-            <option key={area.id} value={area.id}>
-              {area.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex flex-col gap-1">
-        {text.planLabel}
-        <select
-          value={values.planId}
-          onChange={(e) => setField("planId", e.target.value)}
-          className="rounded border bg-transparent p-2"
-        >
-          {options.plans.map((plan) => (
-            <option key={plan.id} value={plan.id}>
-              {plan.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      </FormField>
+      <FormField label={text.addressLabel}>
+        <Input value={values.address} onChange={(e) => setField("address", e.target.value)} />
+      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={text.areaLabel}>
+          <Select value={values.areaId} onChange={(e) => setField("areaId", e.target.value)}>
+            {options.areas.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField label={text.planLabel}>
+          <Select value={values.planId} onChange={(e) => setField("planId", e.target.value)}>
+            {options.plans.map((plan) => (
+              <option key={plan.id} value={plan.id}>
+                {plan.name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+      </div>
       {initial && (
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 text-sm text-foreground">
           <input
             type="checkbox"
             checked={values.isActive}
             onChange={(e) => setField("isActive", e.target.checked)}
+            className="h-4 w-4 accent-primary"
           />
           {text.activeLabel}
         </label>
       )}
-      {error && <p role="alert">{error}</p>}
+      <ErrorAlert message={error} />
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className="rounded border px-3 py-2">
+        <Button type="submit" disabled={saving}>
           {saving ? text.saving : submitLabel}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded border px-3 py-2">
+          <Button type="button" variant="secondary" onClick={onCancel}>
             {text.cancel}
-          </button>
+          </Button>
         )}
       </div>
     </form>

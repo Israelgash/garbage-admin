@@ -1,10 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import PlanForm, { type PlanFormValues } from "@/components/plans/PlanForm";
+import { ErrorAlert } from "@/components/ui/Alert";
+import { Card } from "@/components/ui/Card";
+import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ActiveBadge } from "@/components/ui/StatusBadge";
 import { formatMoney } from "@/lib/money";
-import { API_ROUTES, ROUTES } from "@/lib/roles";
+import { API_ROUTES } from "@/lib/roles";
 import { STRINGS } from "@/lib/strings";
 
 type PlanRow = {
@@ -79,65 +83,66 @@ export default function PlansPage() {
   }
 
   return (
-    <main className="flex flex-col gap-6 p-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{text.title}</h1>
-        <Link href={ROUTES.dashboard} className="underline">
-          {STRINGS.nav[ROUTES.dashboard]}
-        </Link>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={text.title} />
 
-      {loading && <p>{text.loading}</p>}
-      {loadError && <p role="alert">{loadError}</p>}
-      {actionError && <p role="alert">{actionError}</p>}
-      {!loading && !loadError && plans.length === 0 && <p>{text.empty}</p>}
-
-      {plans.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full max-w-2xl border-collapse text-left">
-            <thead>
-              <tr>
-                <th className="border-b p-2">{text.columnName}</th>
-                <th className="border-b p-2">{text.columnRate}</th>
-                <th className="border-b p-2">{text.columnStatus}</th>
-                <th className="border-b p-2">{text.columnActions}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {plans.map((plan) => (
-                <tr key={plan.id}>
-                  <td className="border-b p-2">{plan.name}</td>
-                  <td className="border-b p-2">{formatMoney(plan.monthlyRate)}</td>
-                  <td className="border-b p-2">
-                    {plan.isActive ? text.statusActive : text.statusInactive}
-                  </td>
-                  <td className="border-b p-2">
-                    <div className="flex gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setEditing(plan)}
-                        className="underline"
-                      >
-                        {text.edit}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void toggleActive(plan)}
-                        className="underline"
-                      >
-                        {plan.isActive ? text.deactivate : text.activate}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {loading && <p className="text-sm text-muted">{text.loading}</p>}
+      <ErrorAlert message={loadError} />
+      <ErrorAlert message={actionError} />
+      {!loading && !loadError && plans.length === 0 && (
+        <Card>
+          <p className="text-sm text-muted">{text.empty}</p>
+        </Card>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">
+      {plans.length > 0 && (
+        <DataTable>
+          <TableHead>
+            <tr>
+              <Th>{text.columnName}</Th>
+              <Th>{text.columnRate}</Th>
+              <Th>{text.columnStatus}</Th>
+              <Th>{text.columnActions}</Th>
+            </tr>
+          </TableHead>
+          <tbody>
+            {plans.map((plan) => (
+              <tr key={plan.id} className="hover:bg-surface-muted/40">
+                <Td className="font-medium text-foreground">{plan.name}</Td>
+                <Td className="font-mono tabular-nums">{formatMoney(plan.monthlyRate)}</Td>
+                <Td>
+                  <ActiveBadge
+                    active={plan.isActive}
+                    activeLabel={text.statusActive}
+                    inactiveLabel={text.statusInactive}
+                  />
+                </Td>
+                <Td>
+                  <div className="flex gap-3 font-medium">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(plan)}
+                      className="text-primary hover:underline"
+                    >
+                      {text.edit}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void toggleActive(plan)}
+                      className="text-muted hover:text-foreground hover:underline"
+                    >
+                      {plan.isActive ? text.deactivate : text.activate}
+                    </button>
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
+
+      <Card>
+        <h2 className="mb-4 text-lg font-semibold text-foreground">
           {editing ? text.editTitle : text.addTitle}
         </h2>
         {editing ? (
@@ -159,7 +164,7 @@ export default function PlansPage() {
         ) : (
           <PlanForm submitLabel={text.add} onSubmit={(values) => savePlan(values)} />
         )}
-      </section>
-    </main>
+      </Card>
+    </div>
   );
 }

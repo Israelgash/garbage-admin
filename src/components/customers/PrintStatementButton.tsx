@@ -1,15 +1,16 @@
 "use client";
 
+import { Button } from "@/components/ui/FormControls";
 import { STRINGS } from "@/lib/strings";
 
 export default function PrintStatementButton() {
   return (
-    <button
+    <Button
       type="button"
       onClick={() => window.print()}
-      className="rounded border px-4 py-2 font-medium print:hidden"
+      className="print:hidden"
     >
       {STRINGS.statement.print}
-    </button>
+    </Button>
   );
 }

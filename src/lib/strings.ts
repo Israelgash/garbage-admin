@@ -1,6 +1,7 @@
 // Every piece of text the user sees lives here, not inside the screens.
 export const STRINGS = {
-  appName: "Garbage Admin",
+  appName: "CleanCity Admin",
+  appTagline: "Waste & Billing Operations",
   login: {
     title: "Staff login",
     email: "Email",
@@ -354,6 +355,8 @@ export const STRINGS = {
     },
   },
   logout: "Log out",
+  navMenu: "Menu",
+  navClose: "Close",
   placeholder: "This page is built in a later task.",
   nav: {
     "/dashboard": "Dashboard",

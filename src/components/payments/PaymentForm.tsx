@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ErrorAlert } from "@/components/ui/Alert";
+import { Button, FormField, Input, Select } from "@/components/ui/FormControls";
 import { formatDateOnly, formatMonthLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { STRINGS } from "@/lib/strings";
@@ -75,91 +77,70 @@ export default function PaymentForm({ openBills, initialBillId, onSubmit }: Prop
   }
 
   if (openBills.length === 0) {
-    return <p>{text.noOpenBills}</p>;
+    return <p className="text-sm text-muted">{text.noOpenBills}</p>;
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-lg flex-col gap-3">
-      <label className="flex flex-col gap-1">
-        {text.billLabel}
-        <select
-          value={billId}
-          onChange={(e) => handleBillChange(e.target.value)}
-          required
-          className="rounded border bg-transparent p-2"
-        >
+    <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
+      <FormField label={text.billLabel}>
+        <Select value={billId} onChange={(e) => handleBillChange(e.target.value)} required>
           <option value="">{text.selectBill}</option>
           {openBills.map((bill) => (
             <option key={bill.id} value={bill.id}>
               {bill.customerName} — {formatMonthLabel(bill.billingMonth)} ({formatMoney(bill.balance)})
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </FormField>
 
-      <div className="flex flex-wrap gap-4">
-        <label className="flex flex-1 flex-col gap-1">
-          {text.amountLabel}
-          <input
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={text.amountLabel}>
+          <Input
             type="number"
             step="0.01"
             min="0.01"
             value={amountText}
             onChange={(e) => setAmountText(e.target.value)}
             required
-            className="rounded border bg-transparent p-2"
           />
-        </label>
+        </FormField>
 
-        <label className="flex flex-1 flex-col gap-1">
-          {text.methodLabel}
-          <select
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            className="rounded border bg-transparent p-2"
-          >
+        <FormField label={text.methodLabel}>
+          <Select value={method} onChange={(e) => setMethod(e.target.value)}>
             {METHODS.map((value) => (
               <option key={value} value={value}>
                 {text.methods[value]}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </FormField>
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        <label className="flex flex-1 flex-col gap-1">
-          {text.referenceLabel}
-          <input
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={text.referenceLabel}>
+          <Input
             value={reference}
             onChange={(e) => setReference(e.target.value)}
             placeholder={text.referencePlaceholder}
-            className="rounded border bg-transparent p-2"
           />
-        </label>
+        </FormField>
 
-        <label className="flex flex-col gap-1">
-          {text.paidAtLabel}
-          <input
+        <FormField label={text.paidAtLabel}>
+          <Input
             type="date"
             value={paidAt}
             onChange={(e) => setPaidAt(e.target.value)}
             required
-            className="rounded border bg-transparent p-2"
           />
-        </label>
+        </FormField>
       </div>
 
-      {error && <p role="alert">{error}</p>}
+      <ErrorAlert message={error} />
 
       <div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded border px-4 py-2 font-medium disabled:opacity-50"
-        >
+        <Button type="submit" disabled={saving}>
           {saving ? text.saving : text.submit}
-        </button>
+        </Button>
       </div>
     </form>
   );
