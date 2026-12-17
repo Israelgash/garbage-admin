@@ -31,6 +31,7 @@ export const API_ROUTES = {
   bills: "/api/bills",
   billsRun: "/api/bills/run",
   payments: "/api/payments",
+  finance: "/api/finance",
   whatsappTest: "/api/whatsapp/test",
 } as const;
 
