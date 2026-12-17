@@ -13,6 +13,7 @@ export const ROUTES = {
   dashboard: "/dashboard",
   customers: "/customers",
   areas: "/areas",
+  plans: "/plans",
   bills: "/bills",
   payments: "/payments",
   finance: "/finance",
@@ -24,6 +25,13 @@ export const API_ROUTES = {
   login: "/api/auth/login",
   logout: "/api/auth/logout",
   areas: "/api/areas",
+  customers: "/api/customers",
+  customerOptions: "/api/customers/options",
+  plans: "/api/plans",
+  bills: "/api/bills",
+  billsRun: "/api/bills/run",
+  payments: "/api/payments",
+  whatsappTest: "/api/whatsapp/test",
 } as const;
 
 const ALL_ROLES: RoleName[] = [ROLES.ADMIN, ROLES.FINANCE, ROLES.OPERATIONS];
@@ -32,12 +40,20 @@ export const ROUTE_ACCESS: { path: string; roles: RoleName[] }[] = [
   { path: ROUTES.dashboard, roles: ALL_ROLES },
   { path: ROUTES.customers, roles: ALL_ROLES },
   { path: ROUTES.areas, roles: [ROLES.ADMIN, ROLES.OPERATIONS] },
+  { path: ROUTES.plans, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.bills, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.payments, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.finance, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.messages, roles: [ROLES.ADMIN, ROLES.OPERATIONS] },
   { path: ROUTES.users, roles: [ROLES.ADMIN] },
 ];
+
+// Everyone can see customers; only these roles can add or change them.
+export const CUSTOMER_EDIT_ROLES: RoleName[] = [ROLES.ADMIN, ROLES.OPERATIONS];
+
+export function canEditCustomers(role: RoleName): boolean {
+  return CUSTOMER_EDIT_ROLES.includes(role);
+}
 
 export function isRoleName(value: unknown): value is RoleName {
   return typeof value === "string" && ALL_ROLES.includes(value as RoleName);

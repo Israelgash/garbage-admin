@@ -1,7 +1,10 @@
-import PlaceholderPage from "@/components/PlaceholderPage";
-import { ROUTES } from "@/lib/roles";
-import { STRINGS } from "@/lib/strings";
+import PaymentsClient from "@/components/payments/PaymentsClient";
 
-export default function PaymentsPage() {
-  return <PlaceholderPage title={STRINGS.nav[ROUTES.payments]} />;
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ billId?: string }>;
+}) {
+  const { billId } = await searchParams;
+  return <PaymentsClient initialBillId={billId} />;
 }

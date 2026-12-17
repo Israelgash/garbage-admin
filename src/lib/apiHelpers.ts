@@ -1,16 +1,21 @@
 import { NextResponse } from "next/server";
 import { AppError } from "@/lib/errors";
 import { getSession } from "@/lib/getSession";
-import { canAccess } from "@/lib/roles";
+import { canAccess, type RoleName } from "@/lib/roles";
 import type { SessionData } from "@/lib/session";
 import { STRINGS } from "@/lib/strings";
 
 // API routes are not covered by the page guard, so every route checks for itself:
-// logged in, and allowed to use the page this data belongs to.
-export async function requireSession(pagePath: string): Promise<SessionData> {
+// logged in, allowed to use the page this data belongs to, and (for changes)
+// holding one of the roles that may change it.
+export async function requireSession(
+  pagePath: string,
+  roles?: RoleName[],
+): Promise<SessionData> {
   const session = await getSession();
   if (!session) throw new AppError(STRINGS.errors.notLoggedIn, 401);
   if (!canAccess(session.role, pagePath)) throw new AppError(STRINGS.errors.forbidden, 403);
+  if (roles && !roles.includes(session.role)) throw new AppError(STRINGS.errors.forbidden, 403);
   return session;
 }
 
