@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { ErrorAlert } from "@/components/ui/Alert";
+import { Button, FormField, Input } from "@/components/ui/FormControls";
 import { STRINGS } from "@/lib/strings";
 
 export type PlanFormValues = {
@@ -45,49 +47,43 @@ export default function PlanForm({ initial, submitLabel, onSubmit, onCancel }: P
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-3">
-      <label className="flex flex-col gap-1">
-        {text.nameLabel}
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="rounded border bg-transparent p-2"
-        />
-      </label>
+    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-4">
+      <FormField label={text.nameLabel}>
+        <Input value={name} onChange={(e) => setName(e.target.value)} />
+      </FormField>
 
-      <label className="flex flex-col gap-1">
-        {text.rateLabel}
-        <input
+      <FormField label={text.rateLabel}>
+        <Input
           type="number"
           step="0.01"
           min="0.01"
           value={rateText}
           onChange={(e) => setRateText(e.target.value)}
-          className="rounded border bg-transparent p-2"
         />
-      </label>
+      </FormField>
 
       {initial && (
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 text-sm text-foreground">
           <input
             type="checkbox"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
+            className="h-4 w-4 accent-primary"
           />
           {text.activeLabel}
         </label>
       )}
 
-      {error && <p role="alert">{error}</p>}
+      <ErrorAlert message={error} />
 
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className="rounded border px-3 py-2">
+        <Button type="submit" disabled={saving}>
           {saving ? text.saving : submitLabel}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded border px-3 py-2">
+          <Button type="button" variant="secondary" onClick={onCancel}>
             {text.cancel}
-          </button>
+          </Button>
         )}
       </div>
     </form>

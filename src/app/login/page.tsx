@@ -2,6 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ErrorAlert } from "@/components/ui/Alert";
+import BrandLogo from "@/components/ui/BrandLogo";
+import { Card } from "@/components/ui/Card";
+import { Button, FormField, Input } from "@/components/ui/FormControls";
 import { API_ROUTES, ROUTES } from "@/lib/roles";
 import { STRINGS } from "@/lib/strings";
 
@@ -37,34 +41,35 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold">{STRINGS.login.title}</h1>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1">
-          {STRINGS.login.email}
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="username"
-            className="rounded border bg-transparent p-2"
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          {STRINGS.login.password}
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            className="rounded border bg-transparent p-2"
-          />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={loading} className="rounded border p-2">
-          {loading ? STRINGS.login.submitting : STRINGS.login.submit}
-        </button>
-      </form>
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 p-6">
+      <div className="flex justify-center">
+        <BrandLogo />
+      </div>
+      <Card>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <h1 className="text-xl font-semibold text-foreground">{STRINGS.login.title}</h1>
+          <FormField label={STRINGS.login.email}>
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+            />
+          </FormField>
+          <FormField label={STRINGS.login.password}>
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+          </FormField>
+          <ErrorAlert message={error} />
+          <Button type="submit" disabled={loading} className="w-full">
+            {loading ? STRINGS.login.submitting : STRINGS.login.submit}
+          </Button>
+        </form>
+      </Card>
     </main>
   );
 }

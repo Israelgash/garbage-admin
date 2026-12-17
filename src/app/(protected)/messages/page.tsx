@@ -1,8 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { API_ROUTES, ROUTES } from "@/lib/roles";
+import { ErrorAlert, StatusAlert } from "@/components/ui/Alert";
+import { Card } from "@/components/ui/Card";
+import { Button, FormField, Input, Select } from "@/components/ui/FormControls";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { API_ROUTES } from "@/lib/roles";
 import { STRINGS } from "@/lib/strings";
 import { WHATSAPP_TEMPLATES, type WhatsappTemplateKey } from "@/lib/whatsappTemplates";
 
@@ -57,82 +60,63 @@ export default function MessagesPage() {
   }
 
   return (
-    <main className="flex flex-col gap-6 p-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{text.title}</h1>
-        <Link href={ROUTES.dashboard} className="underline">
-          {STRINGS.nav[ROUTES.dashboard]}
-        </Link>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={text.title} subtitle={text.testDescription} />
 
-      <section className="flex max-w-xl flex-col gap-4 rounded border p-5">
-        <div>
-          <h2 className="text-lg font-semibold">{text.testTitle}</h2>
-          <p className="text-sm">{text.testDescription}</p>
-        </div>
+      <Card className="max-w-xl">
+        <h2 className="mb-4 text-lg font-semibold text-foreground">{text.testTitle}</h2>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
-            {text.phoneLabel}
-            <input
+          <FormField label={text.phoneLabel} hint={text.phoneHint}>
+            <Input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+260971234567"
               required
-              className="rounded border bg-transparent p-2"
             />
-            <span className="text-xs">{text.phoneHint}</span>
-          </label>
+          </FormField>
 
-          <label className="flex flex-col gap-1">
-            {text.templateLabel}
-            <select
+          <FormField label={text.templateLabel}>
+            <Select
               value={templateName}
               onChange={(e) => handleTemplateChange(e.target.value as WhatsappTemplateKey)}
-              className="rounded border bg-transparent p-2"
             >
               {TEMPLATE_KEYS.map((key) => (
                 <option key={key} value={key}>
                   {WHATSAPP_TEMPLATES[key].label}
                 </option>
               ))}
-            </select>
-          </label>
+            </Select>
+          </FormField>
 
-          <div className="flex flex-col gap-1 rounded border p-3 text-sm">
-            <span className="font-medium">{text.previewLabel}</span>
-            <p>{selectedSpec.bodyText}</p>
+          <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface-muted p-3 text-sm">
+            <span className="font-semibold text-foreground">{text.previewLabel}</span>
+            <p className="text-muted">{selectedSpec.bodyText}</p>
           </div>
 
           {selectedSpec.params.map((param) => (
-            <label key={param.key} className="flex flex-col gap-1">
-              {param.label}
-              <input
+            <FormField key={param.key} label={param.label}>
+              <Input
                 type="text"
                 value={paramValues[param.key] ?? param.sample}
                 onChange={(e) =>
                   setParamValues((prev) => ({ ...prev, [param.key]: e.target.value }))
                 }
-                className="rounded border bg-transparent p-2"
               />
-            </label>
+            </FormField>
           ))}
 
-          {error && <p role="alert">{error}</p>}
-          {success && <p role="status">{success}</p>}
+          <ErrorAlert message={error} />
+          <StatusAlert message={success} />
 
           <div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded border px-4 py-2 font-medium disabled:opacity-50"
-            >
+            <Button type="submit" disabled={submitting}>
               {submitting ? text.sending : text.sendTest}
-            </button>
+            </Button>
           </div>
         </form>
-      </section>
-    </main>
+      </Card>
+    </div>
   );
 }
