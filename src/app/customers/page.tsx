@@ -173,7 +173,7 @@ export default function CustomersPage() {
                   <th className="border-b p-2">{text.columnArea}</th>
                   <th className="border-b p-2">{text.columnPlan}</th>
                   <th className="border-b p-2">{text.columnStatus}</th>
-                  {canEdit && <th className="border-b p-2">{text.columnActions}</th>}
+                  <th className="border-b p-2">{text.columnActions}</th>
                 </tr>
               </thead>
               <tbody>
@@ -187,26 +187,34 @@ export default function CustomersPage() {
                       {customer.isActive ? text.statusActive : text.statusInactive}
                       {customer.optedOut && <span className="block text-sm">{text.optedOut}</span>}
                     </td>
-                    {canEdit && (
-                      <td className="border-b p-2">
-                        <div className="flex gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setEditing(customer)}
-                            className="underline"
-                          >
-                            {text.edit}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleActive(customer)}
-                            className="underline"
-                          >
-                            {customer.isActive ? text.deactivate : text.activate}
-                          </button>
-                        </div>
-                      </td>
-                    )}
+                    <td className="border-b p-2">
+                      <div className="flex gap-3">
+                        <Link
+                          href={`${ROUTES.customers}/${customer.id}/statement`}
+                          className="underline"
+                        >
+                          {text.statement}
+                        </Link>
+                        {canEdit && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setEditing(customer)}
+                              className="underline"
+                            >
+                              {text.edit}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleActive(customer)}
+                              className="underline"
+                            >
+                              {customer.isActive ? text.deactivate : text.activate}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>

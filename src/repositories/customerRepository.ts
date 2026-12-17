@@ -47,6 +47,28 @@ export function findById(companyId: string, id: string) {
   return db.customer.findFirst({ where: { id, companyId } });
 }
 
+export function findStatementData(companyId: string, id: string) {
+  return db.customer.findFirst({
+    where: { id, companyId },
+    include: {
+      company: { select: { name: true } },
+      area: { select: { name: true, collectionDay: true } },
+      plan: { select: { name: true, monthlyRate: true } },
+      bills: {
+        orderBy: { billingMonth: "desc" },
+        include: {
+          payments: {
+            orderBy: [{ paidAt: "desc" }, { createdAt: "desc" }],
+            include: {
+              recordedBy: { select: { name: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
 export function create(companyId: string, data: CustomerData) {
   return db.customer.create({ data: { companyId, ...data }, include: withNames });
 }
