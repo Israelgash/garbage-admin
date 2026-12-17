@@ -91,3 +91,29 @@ export function createBatch(
     skipDuplicates: true,
   });
 }
+
+export function listDueInWindow(companyId: string, startDate: Date, endDate: Date) {
+  return db.bill.findMany({
+    where: {
+      companyId,
+      status: { in: ["UNPAID", "PART_PAID"] },
+      dueDate: { gte: startDate, lte: endDate },
+    },
+    include: {
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          whatsappNumber: true,
+          isActive: true,
+          optedOut: true,
+          area: { select: { id: true, name: true } },
+          plan: { select: { id: true, name: true } },
+        },
+      },
+      payments: { select: { amount: true } },
+    },
+    orderBy: [{ dueDate: "asc" }, { customer: { name: "asc" } }],
+  });
+}
+

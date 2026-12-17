@@ -58,3 +58,20 @@ export function defaultDueDateForMonth(monthKey: string): string {
   const lastDay = new Date(Date.UTC(year, month, 0));
   return formatDateOnly(lastDay);
 }
+
+export function startOfUtcDay(date: Date = new Date()): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+export function addUtcDays(date: Date, days: number): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days),
+  );
+}
+
+export function diffUtcDays(fromDate: Date, toDate: Date): number {
+  const fromUtc = startOfUtcDay(fromDate).getTime();
+  const toUtc = startOfUtcDay(toDate).getTime();
+  return Math.round((toUtc - fromUtc) / 86_400_000);
+}
+
