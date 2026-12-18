@@ -9,7 +9,7 @@ Admin system for a garbage collection company: customers, billing and WhatsApp n
 4. `npm run db:seed` (requires `SEED_USER_PASSWORD` in `.env`)
 5. `npm run dev`
 
-Open http://localhost:3000
+https://garbage-admin.vercel.app
 
 ## Deploy test environment (Vercel)
 1. Import the GitHub repository in Vercel.
