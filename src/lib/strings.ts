@@ -82,6 +82,48 @@ export const STRINGS = {
     deactivate: "Mark inactive",
     activate: "Mark active",
     statement: "Statement",
+    importCsv: "Import CSV",
+    import: {
+      title: "Import customers from CSV",
+      subtitle: "Upload a CSV spreadsheet to check WhatsApp numbers, areas, and plans before importing.",
+      backToCustomers: "Back to customers",
+      downloadSample: "Download sample CSV",
+      fileLabel: "Choose CSV file",
+      fileHint: "Required columns: name, whatsapp_number, address, area, plan.",
+      checkButton: "Check file",
+      checking: "Checking rows...",
+      importButton: (count: number) =>
+        `Import ${count} valid ${count === 1 ? "customer" : "customers"}`,
+      importing: "Importing...",
+      summaryTotal: "Total rows",
+      summaryValid: "Valid rows",
+      summaryBad: "Bad rows",
+      badRowsTitle: "Rows with problems",
+      columnRow: "Row #",
+      columnName: "Name",
+      columnNumber: "WhatsApp number",
+      columnArea: "Area",
+      columnPlan: "Plan",
+      columnIssues: "Problems",
+      noValidRows: "No valid rows found to import. Fix the errors in your CSV and try again.",
+      allValid: "Every row passed validation and is ready to import.",
+      importedSuccess: (imported: number, skipped: number) =>
+        skipped > 0
+          ? `Imported ${imported} ${imported === 1 ? "customer" : "customers"}. Skipped ${skipped} invalid ${skipped === 1 ? "row" : "rows"}.`
+          : `Imported ${imported} ${imported === 1 ? "customer" : "customers"} successfully.`,
+      errors: {
+        emptyFile: "The CSV file is empty or has no data rows.",
+        missingHeaders: (missing: string[]) =>
+          `Missing required column(s): ${missing.join(", ")}. Expected: name, whatsapp_number, address, area, plan.`,
+        tooManyRows: "CSV import is limited to 1,000 rows per upload.",
+        duplicateInCsv: "Duplicate WhatsApp number in this CSV file.",
+        alreadyExists: "A customer with this WhatsApp number already exists.",
+        unknownArea: (area: string) =>
+          area ? `Area "${area}" was not found.` : "Area is required.",
+        unknownPlan: (plan: string) =>
+          plan ? `Active plan "${plan}" was not found.` : "Plan is required.",
+      },
+    },
     errors: {
       nameRequired: "Enter the plan name.",
       nameTooLong: "The plan name must be 60 characters or fewer.",
@@ -314,6 +356,48 @@ export const STRINGS = {
     deactivate: "Mark inactive",
     activate: "Mark active",
     statement: "Statement",
+    importCsv: "Import CSV",
+    import: {
+      title: "Import customers from CSV",
+      subtitle: "Upload a CSV spreadsheet to check WhatsApp numbers, areas, and plans before importing.",
+      backToCustomers: "Back to customers",
+      downloadSample: "Download sample CSV",
+      fileLabel: "Choose CSV file",
+      fileHint: "Required columns: name, whatsapp_number, address, area, plan.",
+      checkButton: "Check file",
+      checking: "Checking rows...",
+      importButton: (count: number) =>
+        `Import ${count} valid ${count === 1 ? "customer" : "customers"}`,
+      importing: "Importing...",
+      summaryTotal: "Total rows",
+      summaryValid: "Valid rows",
+      summaryBad: "Bad rows",
+      badRowsTitle: "Rows with problems",
+      columnRow: "Row #",
+      columnName: "Name",
+      columnNumber: "WhatsApp number",
+      columnArea: "Area",
+      columnPlan: "Plan",
+      columnIssues: "Problems",
+      noValidRows: "No valid rows found to import. Fix the errors in your CSV and try again.",
+      allValid: "Every row passed validation and is ready to import.",
+      importedSuccess: (imported: number, skipped: number) =>
+        skipped > 0
+          ? `Imported ${imported} ${imported === 1 ? "customer" : "customers"}. Skipped ${skipped} invalid ${skipped === 1 ? "row" : "rows"}.`
+          : `Imported ${imported} ${imported === 1 ? "customer" : "customers"} successfully.`,
+      errors: {
+        emptyFile: "The CSV file is empty or has no data rows.",
+        missingHeaders: (missing: string[]) =>
+          `Missing required column(s): ${missing.join(", ")}. Expected: name, whatsapp_number, address, area, plan.`,
+        tooManyRows: "CSV import is limited to 1,000 rows per upload.",
+        duplicateInCsv: "Duplicate WhatsApp number in this CSV file.",
+        alreadyExists: "A customer with this WhatsApp number already exists.",
+        unknownArea: (area: string) =>
+          area ? `Area "${area}" was not found.` : "Area is required.",
+        unknownPlan: (plan: string) =>
+          plan ? `Active plan "${plan}" was not found.` : "Plan is required.",
+      },
+    },
     errors: {
       nameRequired: "Enter the customer name.",
       nameTooLong: "The name must be 100 characters or fewer.",

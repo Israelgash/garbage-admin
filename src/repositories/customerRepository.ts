@@ -47,6 +47,19 @@ export function findById(companyId: string, id: string) {
   return db.customer.findFirst({ where: { id, companyId } });
 }
 
+export function listWhatsappNumbers(companyId: string) {
+  return db.customer.findMany({
+    where: { companyId },
+    select: { whatsappNumber: true },
+  });
+}
+
+export function createMany(companyId: string, rows: CustomerData[]) {
+  return db.customer.createMany({
+    data: rows.map((row) => ({ companyId, ...row })),
+  });
+}
+
 export function findStatementData(companyId: string, id: string) {
   return db.customer.findFirst({
     where: { id, companyId },

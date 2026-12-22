@@ -27,6 +27,7 @@ export const API_ROUTES = {
   logout: "/api/auth/logout",
   areas: "/api/areas",
   customers: "/api/customers",
+  customerImport: "/api/customers/import",
   customerOptions: "/api/customers/options",
   plans: "/api/plans",
   bills: "/api/bills",
