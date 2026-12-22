@@ -117,3 +117,53 @@ export function listDueInWindow(companyId: string, startDate: Date, endDate: Dat
   });
 }
 
+export function listByMonthForNotices(companyId: string, billingMonth: Date) {
+  return db.bill.findMany({
+    where: { companyId, billingMonth },
+    include: {
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          whatsappNumber: true,
+          isActive: true,
+          optedOut: true,
+          areaId: true,
+        },
+      },
+    },
+    orderBy: { customer: { name: "asc" } },
+  });
+}
+
+export function listUnpaidWithCustomer(
+  companyId: string,
+  options: { billingMonth?: Date; areaId?: string },
+) {
+  return db.bill.findMany({
+    where: {
+      companyId,
+      status: { in: ["UNPAID", "PART_PAID"] },
+      ...(options.billingMonth ? { billingMonth: options.billingMonth } : {}),
+      customer: {
+        isActive: true,
+        ...(options.areaId ? { areaId: options.areaId } : {}),
+      },
+    },
+    include: {
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          whatsappNumber: true,
+          optedOut: true,
+          areaId: true,
+          area: { select: { name: true } },
+        },
+      },
+      payments: { select: { amount: true } },
+    },
+    orderBy: [{ billingMonth: "desc" }, { customer: { name: "asc" } }],
+  });
+}
+

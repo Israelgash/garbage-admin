@@ -250,6 +250,7 @@ export default function CustomersPage() {
                 areaId: editing.areaId,
                 planId: editing.planId,
                 isActive: editing.isActive,
+                optedOut: editing.optedOut,
               }}
               submitLabel={text.save}
               onSubmit={async (values) => {

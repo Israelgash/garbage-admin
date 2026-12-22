@@ -14,6 +14,7 @@ export type CustomerData = {
   areaId: string;
   planId: string;
   isActive: boolean;
+  optedOut?: boolean;
 };
 
 const withNames = {

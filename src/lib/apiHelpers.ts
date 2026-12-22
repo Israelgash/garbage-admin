@@ -19,6 +19,15 @@ export async function requireSession(
   return session;
 }
 
+export async function requireAnyRouteSession(pagePaths: string[]): Promise<SessionData> {
+  const session = await getSession();
+  if (!session) throw new AppError(STRINGS.errors.notLoggedIn, 401);
+  if (!pagePaths.some((path) => canAccess(session.role, path))) {
+    throw new AppError(STRINGS.errors.forbidden, 403);
+  }
+  return session;
+}
+
 export function errorResponse(error: unknown) {
   if (error instanceof AppError) {
     return NextResponse.json({ error: error.message }, { status: error.status });

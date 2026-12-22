@@ -34,6 +34,7 @@ export default async function CustomerStatementPage({
 
   const text = STRINGS.statement;
   const canRecordPayments = canAccess(session.role, ROUTES.payments);
+  const canViewMessages = canAccess(session.role, ROUTES.messages);
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 print:max-w-none">
@@ -41,7 +42,17 @@ export default async function CustomerStatementPage({
         <Link href={ROUTES.customers} className={buttonClassName("secondary")}>
           {text.backToCustomers}
         </Link>
-        <PrintStatementButton />
+        <div className="flex flex-wrap items-center gap-3">
+          {canViewMessages && (
+            <Link
+              href={`${ROUTES.messages}?customerId=${statement.customer.id}`}
+              className={buttonClassName("secondary")}
+            >
+              {STRINGS.nav[ROUTES.messages]}
+            </Link>
+          )}
+          <PrintStatementButton />
+        </div>
       </div>
 
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">

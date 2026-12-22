@@ -44,8 +44,17 @@ async function parseCustomerInput(
   if (!plan) throw new AppError(errors.planInvalid, 400);
 
   const isActive = typeof data.isActive === "boolean" ? data.isActive : true;
+  const optedOut = typeof data.optedOut === "boolean" ? data.optedOut : undefined;
 
-  return { name, whatsappNumber, address, areaId, planId, isActive };
+  return {
+    name,
+    whatsappNumber,
+    address,
+    areaId,
+    planId,
+    isActive,
+    ...(optedOut !== undefined ? { optedOut } : {}),
+  };
 }
 
 export function listCustomers(companyId: string, query: CustomerQuery) {
