@@ -52,6 +52,7 @@ export default function BillsPage() {
   const [runMonth, setRunMonth] = useState(initialMonth);
   const [runDueDate, setRunDueDate] = useState(() => defaultDueDateForMonth(initialMonth));
   const [running, setRunning] = useState(false);
+  const [notifying, setNotifying] = useState(false);
   const [runError, setRunError] = useState("");
   const [runMessage, setRunMessage] = useState("");
 
@@ -153,6 +154,31 @@ export default function BillsPage() {
     }
   }
 
+  async function handleNotifyBillsReady() {
+    setNotifying(true);
+    setRunError("");
+    setRunMessage("");
+    try {
+      const response = await fetch(API_ROUTES.messagesBillsReady, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ billingMonth: runMonth }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setRunError(data?.error ?? STRINGS.errors.server);
+        return;
+      }
+      setRunMessage(
+        text.notifyReadyResult(data.queuedCount, data.skippedOptOut, data.alreadySentCount),
+      );
+    } catch {
+      setRunError(STRINGS.errors.network);
+    } finally {
+      setNotifying(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -188,6 +214,14 @@ export default function BillsPage() {
           </FormField>
           <Button type="submit" disabled={running}>
             {running ? text.running : text.runButton}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={notifying || !runMonth}
+            onClick={() => void handleNotifyBillsReady()}
+          >
+            {notifying ? text.notifyingReady : text.notifyReady}
           </Button>
         </form>
         <div className="mt-3 flex flex-col gap-2">

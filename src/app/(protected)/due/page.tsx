@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SendDueRemindersButton from "@/components/due/SendDueRemindersButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card, StatCard } from "@/components/ui/Card";
 import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
@@ -23,6 +24,7 @@ export default async function DueBillsPage() {
       <PageHeader
         title={text.title}
         subtitle={text.subtitle(data.windowStart, data.windowEnd)}
+        actions={<SendDueRemindersButton />}
       />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

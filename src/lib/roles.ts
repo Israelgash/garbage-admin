@@ -19,6 +19,7 @@ export const ROUTES = {
   payments: "/payments",
   finance: "/finance",
   messages: "/messages",
+  audit: "/audit",
   users: "/users",
 } as const;
 
@@ -27,6 +28,7 @@ export const API_ROUTES = {
   logout: "/api/auth/logout",
   areas: "/api/areas",
   customers: "/api/customers",
+  customerImport: "/api/customers/import",
   customerOptions: "/api/customers/options",
   plans: "/api/plans",
   bills: "/api/bills",
@@ -34,6 +36,14 @@ export const API_ROUTES = {
   billsDue: "/api/bills/due",
   payments: "/api/payments",
   finance: "/api/finance",
+  messages: "/api/messages",
+  messageRecipients: "/api/messages/recipients",
+  messagesBillsReady: "/api/messages/bills-ready",
+  messagesDueReminders: "/api/messages/due-reminders",
+  messagesProcess: "/api/messages/process",
+  messagesRetry: "/api/messages/retry",
+  audit: "/api/audit",
+  users: "/api/users",
   whatsappTest: "/api/whatsapp/test",
 } as const;
 
@@ -49,6 +59,7 @@ export const ROUTE_ACCESS: { path: string; roles: RoleName[] }[] = [
   { path: ROUTES.payments, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.finance, roles: [ROLES.ADMIN, ROLES.FINANCE] },
   { path: ROUTES.messages, roles: [ROLES.ADMIN, ROLES.OPERATIONS] },
+  { path: ROUTES.audit, roles: [ROLES.ADMIN] },
   { path: ROUTES.users, roles: [ROLES.ADMIN] },
 ];
 

@@ -41,3 +41,17 @@ export function ActiveBadge({
     </Badge>
   );
 }
+
+export function MessageStatusBadge({ status }: { status: string }) {
+  const label = STRINGS.messages.statuses[status] ?? status;
+  const tone =
+    status === "READ" || status === "DELIVERED"
+      ? "success"
+      : status === "FAILED"
+        ? "danger"
+        : status === "SENT"
+          ? "warning"
+          : "neutral";
+
+  return <Badge tone={tone}>{label}</Badge>;
+}

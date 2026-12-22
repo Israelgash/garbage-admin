@@ -7,7 +7,7 @@ import { ErrorAlert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
-import { FormField, Input, Select } from "@/components/ui/FormControls";
+import { buttonClassName, FormField, Input, Select } from "@/components/ui/FormControls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ActiveBadge } from "@/components/ui/StatusBadge";
 import type { CustomerOptions, CustomerRow } from "@/lib/customerTypes";
@@ -120,7 +120,17 @@ export default function CustomersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={text.title} subtitle={!loading && !canEdit ? text.readOnly : undefined} />
+      <PageHeader
+        title={text.title}
+        subtitle={!loading && !canEdit ? text.readOnly : undefined}
+        actions={
+          canEdit && (
+            <Link href={`${ROUTES.customers}/import`} className={buttonClassName("secondary")}>
+              {text.importCsv}
+            </Link>
+          )
+        }
+      />
 
       <Card>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -240,6 +250,7 @@ export default function CustomersPage() {
                 areaId: editing.areaId,
                 planId: editing.planId,
                 isActive: editing.isActive,
+                optedOut: editing.optedOut,
               }}
               submitLabel={text.save}
               onSubmit={async (values) => {

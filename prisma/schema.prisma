@@ -187,19 +187,24 @@ model Message {
   area              Area?         @relation(fields: [areaId], references: [id])
   billId            String?
   bill              Bill?         @relation(fields: [billId], references: [id])
+  batchId           String?
   type              MessageType
   templateName      String
+  templateParams    Json?
   status            MessageStatus @default(QUEUED)
   providerMessageId String?
   errorMessage      String?
   attempts          Int           @default(0)
+  nextRetryAt       DateTime?
   scheduledFor      DateTime?
   sentAt            DateTime?
   createdById       String?
   createdBy         User?         @relation(fields: [createdById], references: [id])
   createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
-  @@index([companyId, status])
+  @@index([companyId, status, scheduledFor, nextRetryAt])
+  @@index([companyId, batchId])
   @@index([customerId])
   @@index([providerMessageId])
   @@map("messages")

@@ -13,6 +13,7 @@ export type CustomerFormValues = {
   areaId: string;
   planId: string;
   isActive: boolean;
+  optedOut?: boolean;
 };
 
 type Props = {
@@ -33,6 +34,7 @@ export default function CustomerForm({ options, initial, submitLabel, onSubmit, 
       areaId: options.areas[0]?.id ?? "",
       planId: options.plans[0]?.id ?? "",
       isActive: true,
+      optedOut: false,
     },
   );
   const [error, setError] = useState("");
@@ -92,15 +94,26 @@ export default function CustomerForm({ options, initial, submitLabel, onSubmit, 
         </FormField>
       </div>
       {initial && (
-        <label className="flex items-center gap-2 text-sm text-foreground">
-          <input
-            type="checkbox"
-            checked={values.isActive}
-            onChange={(e) => setField("isActive", e.target.checked)}
-            className="h-4 w-4 accent-primary"
-          />
-          {text.activeLabel}
-        </label>
+        <div className="flex flex-wrap gap-5">
+          <label className="flex items-center gap-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={values.isActive}
+              onChange={(e) => setField("isActive", e.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            {text.activeLabel}
+          </label>
+          <label className="flex items-center gap-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={Boolean(values.optedOut)}
+              onChange={(e) => setField("optedOut", e.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            {text.optedOut}
+          </label>
+        </div>
       )}
       <ErrorAlert message={error} />
       <div className="flex gap-2">
