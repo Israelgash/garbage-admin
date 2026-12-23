@@ -67,3 +67,4 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npx prisma generate`, `npm run
 - [E2E Walkthrough Script (T2)](docs/e2e-walkthrough.md)
 - [Security & Backup Checklist (T4)](docs/security-backup-checklist.md)
 - [Pilot Notes (T5)](docs/pilot-notes.md)
+- [Final Demo & Code Walkthrough Guide (T7)](docs/final-demo-guide.md)
