@@ -50,18 +50,46 @@ enum MessageStatus {
   FAILED
 }
 
+enum TruckStatus {
+  ON_TRACK
+  DELAYED
+  COMPLETED
+}
+
+enum StopStatus {
+  COLLECTED
+  NEXT_STOP
+  QUEUED
+}
+
+enum ServiceRequestType {
+  MISSED_PICKUP
+  BULK_WASTE
+  DAMAGED_BIN
+  EXTRA_PICKUP
+}
+
+enum ServiceRequestStatus {
+  OPEN
+  SCHEDULED
+  COMPLETED
+}
+
 model Company {
   id        String   @id @default(uuid())
   name      String
   createdAt DateTime @default(now())
 
-  users     User[]
-  areas     Area[]
-  plans     Plan[]
-  customers Customer[]
-  bills     Bill[]
-  payments  Payment[]
-  messages  Message[]
+  users           User[]
+  areas           Area[]
+  plans           Plan[]
+  customers       Customer[]
+  bills           Bill[]
+  payments        Payment[]
+  messages        Message[]
+  trucks          Truck[]
+  routeStops      RouteStop[]
+  serviceRequests ServiceRequest[]
 
   @@map("companies")
 }
@@ -90,10 +118,14 @@ model Area {
   companyId     String
   company       Company @relation(fields: [companyId], references: [id])
   name          String
+  zoneCode      String?
+  pickupWindow  String?
   collectionDay Weekday
 
-  customers Customer[]
-  messages  Message[]
+  customers       Customer[]
+  messages        Message[]
+  trucks          Truck[]
+  serviceRequests ServiceRequest[]
 
   @@unique([companyId, name])
   @@map("areas")
@@ -129,8 +161,10 @@ model Customer {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  bills    Bill[]
-  messages Message[]
+  bills           Bill[]
+  messages        Message[]
+  routeStops      RouteStop[]
+  serviceRequests ServiceRequest[]
 
   @@index([companyId])
   @@index([areaId])
@@ -208,4 +242,69 @@ model Message {
   @@index([customerId])
   @@index([providerMessageId])
   @@map("messages")
+}
+
+model Truck {
+  id           String      @id @default(uuid())
+  companyId    String
+  company      Company     @relation(fields: [companyId], references: [id])
+  areaId       String
+  area         Area        @relation(fields: [areaId], references: [id])
+  code         String
+  driverName   String
+  plateNumber  String
+  capacityPct  Int         @default(0)
+  status       TruckStatus @default(ON_TRACK)
+  etaLabel     String      @default("On schedule")
+  distanceKm   Decimal     @default(45.0) @db.Decimal(8, 2)
+  fuelSavedZmw Decimal     @default(0) @db.Decimal(10, 2)
+  optimized    Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  stops RouteStop[]
+
+  @@unique([companyId, code])
+  @@index([companyId, areaId])
+  @@map("trucks")
+}
+
+model RouteStop {
+  id         String     @id @default(uuid())
+  companyId  String
+  company    Company    @relation(fields: [companyId], references: [id])
+  truckId    String
+  truck      Truck      @relation(fields: [truckId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  sequence   Int
+  label      String
+  street     String
+  timeWindow String
+  loadKg     Int        @default(45)
+  status     StopStatus @default(QUEUED)
+
+  @@index([truckId, sequence])
+  @@index([companyId])
+  @@map("route_stops")
+}
+
+model ServiceRequest {
+  id            String               @id @default(uuid())
+  companyId     String
+  company       Company              @relation(fields: [companyId], references: [id])
+  customerId    String?
+  customer      Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  areaId        String
+  area          Area                 @relation(fields: [areaId], references: [id])
+  type          ServiceRequestType
+  address       String
+  preferredDate String
+  driverNotes   String?
+  status        ServiceRequestStatus @default(OPEN)
+  createdAt     DateTime             @default(now())
+
+  @@index([companyId, areaId])
+  @@index([customerId])
+  @@map("service_requests")
 }

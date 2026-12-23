@@ -38,7 +38,7 @@ export const WHATSAPP_TEMPLATES: Record<WhatsappTemplateKey, WhatsappTemplateSpe
     params: [
       { key: "customerName", label: "Customer name ({{1}})", sample: "Chanda Banda" },
       { key: "billingMonth", label: "Billing month ({{2}})", sample: "December 2026" },
-      { key: "amount", label: "Amount due ({{3}})", sample: "ZMW 80.00" },
+      { key: "amount", label: "Amount due ({{3}})", sample: "K 350.00" },
       { key: "dueDate", label: "Due date ({{4}})", sample: "2026-12-31" },
     ],
   },
@@ -52,7 +52,7 @@ export const WHATSAPP_TEMPLATES: Record<WhatsappTemplateKey, WhatsappTemplateSpe
       "Hello {{1}}, reminder that your garbage collection bill of {{2}} is due on {{3}} (in 5 days). Please settle to avoid service interruption. Reply STOP to opt out.",
     params: [
       { key: "customerName", label: "Customer name ({{1}})", sample: "Chanda Banda" },
-      { key: "amount", label: "Amount due ({{2}})", sample: "ZMW 80.00" },
+      { key: "amount", label: "Amount due ({{2}})", sample: "K 350.00" },
       { key: "dueDate", label: "Due date ({{3}})", sample: "2026-12-21" },
     ],
   },

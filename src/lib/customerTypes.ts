@@ -8,8 +8,23 @@ export type CustomerRow = {
   optedOut: boolean;
   areaId: string;
   planId: string;
-  area: { name: string };
-  plan: { name: string };
+  area: {
+    name: string;
+    zoneCode?: string | null;
+    collectionDay?: string;
+    pickupWindow?: string | null;
+    trucks?: { code: string; driverName: string; plateNumber: string; status: string }[];
+  };
+  plan: {
+    name: string;
+    monthlyRate?: string | number;
+  };
+  bills?: {
+    id: string;
+    status: string;
+    amount: string | number;
+    dueDate: string;
+  }[];
 };
 
 export type CustomerOptions = {

@@ -21,6 +21,7 @@ export const ROUTES = {
   messages: "/messages",
   audit: "/audit",
   users: "/users",
+  portal: "/portal",
 } as const;
 
 export const API_ROUTES = {
@@ -44,6 +45,11 @@ export const API_ROUTES = {
   messagesRetry: "/api/messages/retry",
   audit: "/api/audit",
   users: "/api/users",
+  fleet: "/api/fleet",
+  fleetOptimize: "/api/fleet/optimize",
+  overview: "/api/overview",
+  portal: "/api/portal",
+  portalRequests: "/api/portal/requests",
   whatsappTest: "/api/whatsapp/test",
 } as const;
 
