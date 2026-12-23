@@ -12,7 +12,7 @@ import { STRINGS } from "@/lib/strings";
 
 type AuditEvent = {
   id: string;
-  module: "BILLING" | "WHATSAPP" | "ROUTES";
+  type: "BILL" | "PAYMENT" | "MESSAGE";
   occurredAt: string;
   actorId: string | null;
   actorName: string;
@@ -20,23 +20,12 @@ type AuditEvent = {
   summary: string;
 };
 
-const MODULE_PILLS: { key: string; label: string }[] = [
-  { key: "ALL", label: "All events" },
-  { key: "BILLING", label: "Billing" },
-  { key: "WHATSAPP", label: "WhatsApp" },
-  { key: "ROUTES", label: "Routes" },
-];
+const ACTIVITY_TYPES = ["all", "BILL", "PAYMENT", "MESSAGE"] as const;
 
-function badgeToneForModule(module: AuditEvent["module"]) {
-  if (module === "BILLING") return "navy";
-  if (module === "WHATSAPP") return "cyan";
-  return "warning";
-}
-
-function moduleLabel(module: AuditEvent["module"]) {
-  if (module === "BILLING") return "Billing";
-  if (module === "WHATSAPP") return "WhatsApp";
-  return "Routes";
+function badgeToneForType(type: AuditEvent["type"]) {
+  if (type === "PAYMENT") return "success";
+  if (type === "MESSAGE") return "warning";
+  return "neutral";
 }
 
 function formatDateTime(iso: string) {
@@ -52,16 +41,18 @@ function formatDateTime(iso: string) {
 }
 
 export default function AuditPage() {
-  const [moduleFilter, setModuleFilter] = useState("ALL");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [actorFilter, setActorFilter] = useState("");
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [actors, setActors] = useState<{ id: string; name: string; role: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const text = STRINGS.audit;
+
   useEffect(() => {
     let cancelled = false;
-    const params = new URLSearchParams({ type: moduleFilter });
+    const params = new URLSearchParams({ type: typeFilter });
     if (actorFilter) params.set("actorId", actorFilter);
 
     async function loadAudit() {
@@ -87,56 +78,43 @@ export default function AuditPage() {
     return () => {
       cancelled = true;
     };
-  }, [moduleFilter, actorFilter]);
+  }, [typeFilter, actorFilter]);
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="System Audit Log"
-        subtitle="Immutable activity log across Billing, WhatsApp Meta API dispatches, and Fleet Routes."
-        actions={<Badge tone="navy">Immutable log</Badge>}
-      />
+      <PageHeader title={text.title} subtitle={text.subtitle} />
 
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {MODULE_PILLS.map((pill) => (
-              <button
-                key={pill.key}
-                type="button"
-                onClick={() => setModuleFilter(pill.key)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  moduleFilter === pill.key
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-surface-muted text-muted hover:text-foreground"
-                }`}
-              >
-                {pill.label}
-              </button>
-            ))}
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label={text.filterTypeLabel}>
+            <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+              {ACTIVITY_TYPES.map((value) => (
+                <option key={value} value={value}>
+                  {text.types[value]}
+                </option>
+              ))}
+            </Select>
+          </FormField>
 
-          <div className="w-60">
-            <FormField label="Actor">
-              <Select value={actorFilter} onChange={(e) => setActorFilter(e.target.value)}>
-                <option value="">All actors</option>
-                <option value="system">Drivers / Meta API / Residents</option>
-                {actors.map((actor) => (
-                  <option key={actor.id} value={actor.id}>
-                    {actor.name} ({actor.role})
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-          </div>
+          <FormField label={text.filterActorLabel}>
+            <Select value={actorFilter} onChange={(e) => setActorFilter(e.target.value)}>
+              <option value="">{text.allActors}</option>
+              <option value="system">{text.systemActor}</option>
+              {actors.map((actor) => (
+                <option key={actor.id} value={actor.id}>
+                  {actor.name} ({actor.role})
+                </option>
+              ))}
+            </Select>
+          </FormField>
         </div>
       </Card>
 
-      {loading && <p className="text-sm text-muted">Loading activity log...</p>}
+      {loading && <p className="text-sm text-muted">{text.loading}</p>}
       <ErrorAlert message={error} />
       {!loading && !error && events.length === 0 && (
         <Card>
-          <p className="text-sm text-muted">No recorded events match the selected filter.</p>
+          <p className="text-sm text-muted">{text.empty}</p>
         </Card>
       )}
 
@@ -144,32 +122,30 @@ export default function AuditPage() {
         <DataTable>
           <TableHead>
             <tr>
-              <Th>Timestamp</Th>
-              <Th>Actor</Th>
-              <Th>Module</Th>
-              <Th>Action details</Th>
+              <Th>{text.columnWhen}</Th>
+              <Th>{text.columnType}</Th>
+              <Th>{text.columnActor}</Th>
+              <Th>{text.columnSummary}</Th>
             </tr>
           </TableHead>
           <tbody>
             {events.map((event) => (
               <tr key={event.id} className="hover:bg-surface-muted/40">
-                <Td className="font-mono text-xs text-muted">
-                  {formatDateTime(event.occurredAt)}
+                <Td className="font-mono text-xs">{formatDateTime(event.occurredAt)}</Td>
+                <Td>
+                  <Badge tone={badgeToneForType(event.type)}>
+                    {text.types[event.type] ?? event.type}
+                  </Badge>
                 </Td>
-                <Td className="font-semibold text-foreground">
+                <Td className="font-medium text-foreground">
                   {event.actorName}
                   {event.actorRole && (
-                    <span className="ml-2 text-[11px] font-normal text-muted">
+                    <span className="ml-2 text-xs font-normal text-muted">
                       ({event.actorRole})
                     </span>
                   )}
                 </Td>
-                <Td>
-                  <Badge tone={badgeToneForModule(event.module)}>
-                    {moduleLabel(event.module)}
-                  </Badge>
-                </Td>
-                <Td className="text-sm text-foreground">{event.summary}</Td>
+                <Td>{event.summary}</Td>
               </tr>
             ))}
           </tbody>

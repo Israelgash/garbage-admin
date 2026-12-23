@@ -14,13 +14,12 @@ const billInclude = {
       id: true,
       name: true,
       whatsappNumber: true,
-      area: { select: { id: true, name: true, zoneCode: true } },
+      area: { select: { id: true, name: true } },
       plan: { select: { id: true, name: true } },
     },
   },
   payments: {
-    orderBy: { paidAt: "desc" as const },
-    select: { amount: true, method: true, reference: true },
+    select: { amount: true },
   },
 } as const;
 

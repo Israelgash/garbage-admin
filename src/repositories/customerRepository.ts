@@ -18,24 +18,8 @@ export type CustomerData = {
 };
 
 const withNames = {
-  area: {
-    select: {
-      name: true,
-      zoneCode: true,
-      collectionDay: true,
-      pickupWindow: true,
-      trucks: {
-        select: { code: true, driverName: true, plateNumber: true, status: true },
-        take: 1,
-      },
-    },
-  },
-  plan: { select: { name: true, monthlyRate: true } },
-  bills: {
-    orderBy: { billingMonth: "desc" as const },
-    take: 1,
-    select: { id: true, status: true, amount: true, dueDate: true },
-  },
+  area: { select: { name: true } },
+  plan: { select: { name: true } },
 } as const;
 
 export function search(companyId: string, filters: CustomerFilters) {

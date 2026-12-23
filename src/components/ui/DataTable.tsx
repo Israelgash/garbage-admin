@@ -9,7 +9,7 @@ export function DataTable({
 }) {
   return (
     <div
-      className={`overflow-x-auto rounded-[14px] border border-border/80 bg-surface shadow-card ${className}`}
+      className={`overflow-x-auto rounded-xl border border-border bg-surface shadow-xs ${className}`}
     >
       <table className="w-full border-collapse text-left text-sm">{children}</table>
     </div>
@@ -17,11 +17,7 @@ export function DataTable({
 }
 
 export function TableHead({ children }: { children: ReactNode }) {
-  return (
-    <thead className="bg-surface-muted text-xs font-semibold uppercase tracking-wider text-muted">
-      {children}
-    </thead>
-  );
+  return <thead className="bg-surface-muted text-xs uppercase tracking-wide text-muted">{children}</thead>;
 }
 
 export function Th({
@@ -42,7 +38,7 @@ export function Td({
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={`border-b border-border/60 px-4 py-3 align-middle ${className}`} {...props}>
+    <td className={`border-b border-border/70 px-4 py-3 align-top ${className}`} {...props}>
       {children}
     </td>
   );

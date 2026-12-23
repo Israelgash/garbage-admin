@@ -1,76 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f9fc;
+  --background: #f6f8f7;
   --surface: #ffffff;
-  --surface-muted: #eef4fa;
-  --surface-subtle: #e6eef7;
-  --foreground: #0c1f3f;
-  --muted: #4b5f7d;
-  --border: #dce6f2;
-
-  --primary: #002b6b;
-  --primary-hover: #0d3d87;
+  --surface-muted: #eef3f0;
+  --foreground: #0f241c;
+  --muted: #52665d;
+  --border: #d7e2dc;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
   --primary-foreground: #ffffff;
-
-  --cyan: #006974;
-  --cyan-soft: #ccf5fa;
-  --cyan-dark: #003b42;
-
-  --accent: #0b5cad;
-  --accent-soft: #e0eeff;
-  --warning: #8a5300;
-  --warning-soft: #fff3cd;
-  --danger: #ba1a1a;
-  --danger-soft: #fdeaea;
+  --accent: #15803d;
+  --accent-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
-  --color-surface-subtle: var(--surface-subtle);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
-
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
-
-  --color-cyan: var(--cyan);
-  --color-cyan-soft: var(--cyan-soft);
-  --color-cyan-dark: var(--cyan-dark);
-
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-
-  --font-sans: var(--font-instrument-sans);
-  --font-display: var(--font-red-hat-display);
-  --font-mono: var(--font-red-hat-mono);
+  --font-sans: var(--font-plus-jakarta);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-}
-
-h1,
-h2,
-h3,
-.font-display {
-  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
-}
-
-.shadow-card {
-  box-shadow:
-    0 1px 2px rgba(0, 43, 107, 0.04),
-    0 6px 20px -4px rgba(0, 43, 107, 0.07);
 }
 
 @media print {

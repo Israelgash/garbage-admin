@@ -19,14 +19,7 @@ describe("Customer CSV validation (B3)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(areaRepository.listByCompany).mockResolvedValue([
-      {
-        id: "area-1",
-        companyId: "comp-1",
-        name: "Kabulonga",
-        zoneCode: "Zone A",
-        pickupWindow: "Mon 06:30",
-        collectionDay: "MONDAY",
-      },
+      { id: "area-1", companyId: "comp-1", name: "Kabulonga", collectionDay: "MONDAY" },
     ]);
     vi.mocked(planRepository.listActiveByCompany).mockResolvedValue([
       {
