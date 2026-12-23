@@ -1,29 +1,38 @@
+import Image from "next/image";
 import { STRINGS } from "@/lib/strings";
 
-export default function BrandLogo({ compact = false }: { compact?: boolean }) {
+export default function BrandLogo({
+  subtitle = STRINGS.appDivider,
+  compact = false,
+}: {
+  subtitle?: string;
+  compact?: boolean;
+}) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-5 w-5"
-          aria-hidden="true"
-        >
-          <path d="M12 3L4 7v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V7l-8-4z" />
-          <path d="M9.5 13.5c1.5-2.5 3.5-3.5 5.5-3.5-0.5 2.5-1.5 4.5-4 5.5" />
-        </svg>
-      </span>
+    <div className="flex items-center gap-3">
+      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+        <Image
+          src="/easyclean-logo.jpg"
+          alt={STRINGS.appName}
+          fill
+          sizes="36px"
+          className="object-cover"
+          priority
+        />
+      </div>
       {!compact && (
-        <div className="leading-tight">
-          <p className="text-sm font-semibold tracking-tight text-foreground">
+        <div className="flex items-center gap-2.5">
+          <span className="font-display text-lg font-bold tracking-tight text-primary">
             {STRINGS.appName}
-          </p>
-          <p className="text-xs text-muted">{STRINGS.appTagline}</p>
+          </span>
+          {subtitle && (
+            <>
+              <span className="h-4 w-px bg-border" aria-hidden="true" />
+              <span className="hidden text-xs font-medium text-muted sm:inline">
+                {subtitle}
+              </span>
+            </>
+          )}
         </div>
       )}
     </div>

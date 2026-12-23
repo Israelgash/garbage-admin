@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
       status: params.get("status") ?? "",
       areaId: params.get("areaId") ?? "",
       q: params.get("q") ?? "",
+      dueSoon: params.get("dueSoon") === "1",
     });
     return NextResponse.json(result);
   } catch (error) {

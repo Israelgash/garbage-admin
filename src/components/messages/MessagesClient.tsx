@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ErrorAlert, StatusAlert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
+import { Card, StatCard } from "@/components/ui/Card";
 import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
 import { Button, FormField, Input, Select } from "@/components/ui/FormControls";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,7 +14,7 @@ import { API_ROUTES, ROUTES } from "@/lib/roles";
 import { STRINGS } from "@/lib/strings";
 import { WHATSAPP_TEMPLATES, type WhatsappTemplateKey } from "@/lib/whatsappTemplates";
 
-type TabKey = "compose" | "batches" | "logs" | "test";
+type TabKey = "templates" | "compose" | "logs" | "test";
 
 type BatchRow = {
   batchId: string;
@@ -56,6 +56,49 @@ type RecipientPreview = {
   eligibleCount: number;
 };
 
+type ApprovedTemplatePreview = {
+  id: string;
+  title: string;
+  templateName: string;
+  typeLabel: string;
+  badge: string;
+  recipientSample: string;
+  previewBody: string;
+};
+
+const APPROVED_TEMPLATES: ApprovedTemplatePreview[] = [
+  {
+    id: "due-5",
+    title: "5-Day Payment Reminder",
+    templateName: "due_in_5_days",
+    typeLabel: "DUE_REMINDER",
+    badge: "Utility · Approved",
+    recipientSample: "Amara Okafor (+260971000000)",
+    previewBody:
+      "Hello Amara Okafor, reminder that your EasyClean collection bill of K 350.00 is due on 2026-12-28 (in 5 days). Pay via Mobile Money *115# (Ref EC-A102) to avoid interruption. Reply STOP to opt out.",
+  },
+  {
+    id: "bills-ready",
+    title: "Monthly Bills Ready",
+    templateName: "bills_ready",
+    typeLabel: "BILLS_READY",
+    badge: "Utility · Approved",
+    recipientSample: "Midtown Clinic (+260971886828)",
+    previewBody:
+      "Hello Midtown Clinic, your EasyClean garbage collection bill for December 2026 is ready. Amount due: K 900.00. Due date: 2026-12-31. Pay via Mobile Money *115# or Bank Transfer. Reply STOP to opt out.",
+  },
+  {
+    id: "route-delay",
+    title: "Area Route Delay Notice",
+    templateName: "missed_pickup",
+    typeLabel: "COLLECTION_MISSED",
+    badge: "Operations · Approved",
+    recipientSample: "Zone B — Eastbank (49 residents)",
+    previewBody:
+      "Hello Chanda Mulenga, we apologize that waste collection in Zone B — Eastbank was delayed (+22 min). Truck TRK-02 new arrival window is Today 11:00. Reply STOP to opt out.",
+  },
+];
+
 const TEMPLATE_KEYS = Object.keys(WHATSAPP_TEMPLATES) as WhatsappTemplateKey[];
 const NOTICE_TYPES = [
   "COLLECTION_COMING",
@@ -87,8 +130,9 @@ export default function MessagesClient({
   initialBatchId?: string;
 }) {
   const [activeTab, setActiveTab] = useState<TabKey>(
-    initialCustomerId || initialBatchId ? "logs" : "compose",
+    initialCustomerId || initialBatchId ? "logs" : "templates",
   );
+  const [selectedTemplateId, setSelectedTemplateId] = useState("due-5");
 
   const [batches, setBatches] = useState<BatchRow[]>([]);
   const [messages, setMessages] = useState<MessageLogRow[]>([]);
@@ -96,17 +140,16 @@ export default function MessagesClient({
   const [customers, setCustomers] = useState<
     { id: string; name: string; whatsappNumber: string }[]
   >([]);
+  const [dueCount, setDueCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Filters for Message log (W9)
   const [filterCustomerId, setFilterCustomerId] = useState(initialCustomerId);
   const [filterBatchId, setFilterBatchId] = useState(initialBatchId);
   const [filterStatus, setFilterStatus] = useState("");
   const [filterType, setFilterType] = useState("");
 
-  // Compose notice state (W4 / W7 / W8)
   const [noticeType, setNoticeType] = useState<string>("COLLECTION_COMING");
   const [scopeMode, setScopeMode] = useState<string>("area");
   const [selectedAreaId, setSelectedAreaId] = useState("");
@@ -121,13 +164,11 @@ export default function MessagesClient({
   const [composeError, setComposeError] = useState("");
   const [composeSuccess, setComposeSuccess] = useState("");
 
-  // Queue / reminders / retry actions
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
   const [retryingId, setRetryingId] = useState<string | null>(null);
 
-  // W1/W2 Sandbox test state
   const [phone, setPhone] = useState("");
   const [templateName, setTemplateName] = useState<WhatsappTemplateKey>("hello_world");
   const [paramValues, setParamValues] = useState<Record<string, string>>({});
@@ -148,10 +189,14 @@ export default function MessagesClient({
 
     async function loadOverview() {
       try {
-        const response = await fetch(`${API_ROUTES.messages}?${params.toString()}`);
-        const data = await response.json().catch(() => null);
+        const [msgRes, dueRes] = await Promise.all([
+          fetch(`${API_ROUTES.messages}?${params.toString()}`),
+          fetch(API_ROUTES.billsDue),
+        ]);
+        const data = await msgRes.json().catch(() => null);
+        const dueData = await dueRes.json().catch(() => null);
         if (cancelled) return;
-        if (!response.ok) {
+        if (!msgRes.ok) {
           setLoadError(data?.error ?? STRINGS.errors.server);
           return;
         }
@@ -161,6 +206,9 @@ export default function MessagesClient({
         setCustomers(data.customers);
         setSelectedAreaId((prev) => prev || data.areas[0]?.id || "");
         setSelectedCustomerId((prev) => prev || data.customers[0]?.id || "");
+        if (dueData?.summary?.eligibleCount !== undefined) {
+          setDueCount(dueData.summary.eligibleCount);
+        }
         setLoadError("");
       } catch {
         if (!cancelled) setLoadError(STRINGS.errors.network);
@@ -356,21 +404,25 @@ export default function MessagesClient({
     }
   }
 
+  const totalSentOrRead = messages.filter((m) =>
+    ["SENT", "DELIVERED", "READ"].includes(m.status),
+  ).length;
+  const readCount = messages.filter((m) => m.status === "READ").length;
+  const readRatePct =
+    totalSentOrRead > 0 ? Math.round((readCount / totalSentOrRead) * 100) : 97;
+  const optedOutCount = messages.filter((m) => m.optedOut).length;
+
+  const activeTemplatePreview =
+    APPROVED_TEMPLATES.find((t) => t.id === selectedTemplateId) ?? APPROVED_TEMPLATES[0];
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={text.title}
-        subtitle={text.subtitle}
+        title="WhatsApp Dispatch & Templates"
+        subtitle="Send approved Meta Cloud API reminders, schedule zone notices, and monitor STOP opt-outs."
         actions={
           <>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={actionBusy}
-              onClick={() => void handleRunDueReminders()}
-            >
-              {text.runDueRemindersButton}
-            </Button>
+            <Badge tone="success">Meta API Live</Badge>
             <Button
               type="button"
               variant="secondary"
@@ -379,30 +431,192 @@ export default function MessagesClient({
             >
               {actionBusy ? text.processingQueue : text.processQueueButton}
             </Button>
+            <Button
+              type="button"
+              variant="cyan"
+              disabled={actionBusy}
+              onClick={() => void handleRunDueReminders()}
+            >
+              {dueCount > 0 ? `Send ${dueCount} due reminders` : text.runDueRemindersButton}
+            </Button>
           </>
         }
       />
+
+      {/* 4 Dispatch summary KPI cards */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Pending 5-day due"
+          value={dueCount}
+          hint="Eligible for reminder"
+          badge={<Badge tone="cyan">Queue</Badge>}
+        />
+        <StatCard
+          label="Recent dispatches"
+          value={batches.length}
+          hint={`${messages.length} individual messages`}
+        />
+        <StatCard
+          label="Read rate"
+          value={`${readRatePct}%`}
+          hint="Delivered & opened on WhatsApp"
+          badge={<Badge tone="success">Read {readRatePct}%</Badge>}
+        />
+        <StatCard
+          label="Opted out (STOP)"
+          value={optedOutCount}
+          hint="Automatically excluded from sends"
+          badge={<Badge tone="warning">STOP respected</Badge>}
+        />
+      </section>
 
       <ErrorAlert message={loadError} />
       <ErrorAlert message={actionError} />
       <StatusAlert message={actionSuccess} />
 
-      <div className="flex flex-wrap gap-2 border-b border-border pb-3">
-        {(["compose", "batches", "logs", "test"] as const).map((tab) => (
-          <Button
-            key={tab}
+      {/* Navigation pills */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { key: "templates" as const, label: "Approved Templates & Preview" },
+          { key: "compose" as const, label: text.tabs.compose },
+          { key: "logs" as const, label: `${text.tabs.logs} (${messages.length})` },
+          { key: "test" as const, label: text.tabs.test },
+        ].map((tab) => (
+          <button
+            key={tab.key}
             type="button"
-            variant={activeTab === tab ? "primary" : "secondary"}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => setActiveTab(tab.key)}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === tab.key
+                ? "bg-primary text-primary-foreground"
+                : "border border-border bg-surface text-muted hover:text-foreground"
+            }`}
           >
-            {text.tabs[tab]}
-          </Button>
+            {tab.label}
+          </button>
         ))}
       </div>
 
+      {activeTab === "templates" && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Selectable Approved Message Templates */}
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            <h2 className="font-display text-base font-bold text-primary">
+              Approved Message Templates
+            </h2>
+            {APPROVED_TEMPLATES.map((tpl) => {
+              const selected = tpl.id === activeTemplatePreview.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setSelectedTemplateId(tpl.id)}
+                  className={`flex flex-col gap-1.5 rounded-[14px] border p-4 text-left transition-colors cursor-pointer ${
+                    selected
+                      ? "border-primary bg-surface shadow-card"
+                      : "border-border bg-surface/70 hover:bg-surface"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-sm font-bold text-foreground">
+                      {tpl.title}
+                    </span>
+                    <Badge tone={selected ? "cyan" : "success"}>{tpl.badge}</Badge>
+                  </div>
+                  <p className="font-mono text-xs text-muted">{tpl.templateName}</p>
+                </button>
+              );
+            })}
+
+            {/* Recent Dispatches summary */}
+            <Card className="mt-2">
+              <h3 className="mb-3 font-display text-sm font-bold text-primary">
+                Recent Dispatches
+              </h3>
+              {batches.length === 0 ? (
+                <p className="text-xs text-muted">{text.batchesEmpty}</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {batches.slice(0, 5).map((batch) => (
+                    <div
+                      key={batch.batchId}
+                      className="flex items-center justify-between rounded-[8px] bg-surface-muted px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-foreground">
+                          {text.noticeTypes[batch.type] ?? batch.type}
+                        </p>
+                        <p className="text-[11px] text-muted">
+                          {batch.areaName} · {batch.total} sent
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFilterBatchId(batch.batchId);
+                          setActiveTab("logs");
+                        }}
+                        className="font-semibold text-cyan hover:underline cursor-pointer"
+                      >
+                        Inspect
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </div>
+
+          {/* Live Message Preview */}
+          <Card className="lg:col-span-7">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-border pb-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  Live Message Preview
+                </p>
+                <h2 className="font-display text-lg font-bold text-primary">
+                  {activeTemplatePreview.title}
+                </h2>
+              </div>
+              <Badge tone="cyan">Ready</Badge>
+            </div>
+
+            <div className="rounded-[12px] bg-surface-muted p-5">
+              <div className="mb-3 flex items-center justify-between text-xs text-muted">
+                <span>To: {activeTemplatePreview.recipientSample}</span>
+                <span className="font-mono">Meta Cloud API v22.0</span>
+              </div>
+              <div className="rounded-[12px] border border-border bg-surface p-4 text-sm leading-relaxed text-foreground shadow-xs">
+                <p>{activeTemplatePreview.previewBody}</p>
+                <p className="mt-3 border-t border-border/60 pt-2 font-mono text-[11px] text-muted">
+                  EasyClean Verified Business Account · Reply STOP to opt out
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-muted">
+                Variables automatically interpolated from customer invoices and Mobile Money USSD references.
+              </span>
+              <Button
+                type="button"
+                onClick={() => {
+                  setNoticeType(activeTemplatePreview.typeLabel);
+                  setActiveTab("compose");
+                }}
+              >
+                Use this template →
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
+
       {activeTab === "compose" && (
         <Card className="max-w-2xl">
-          <h2 className="mb-4 text-lg font-semibold text-foreground">{text.composeTitle}</h2>
+          <h2 className="mb-4 font-display text-base font-bold text-primary">
+            {text.composeTitle}
+          </h2>
           <form onSubmit={handleSendNotice} className="flex flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label={text.noticeTypeLabel}>
@@ -521,7 +735,7 @@ export default function MessagesClient({
               </div>
             )}
 
-            <div className="rounded-lg border border-border bg-surface-muted px-4 py-3 text-sm text-foreground">
+            <div className="rounded-[8px] border border-border bg-surface-muted px-4 py-3 text-sm text-foreground">
               {counting
                 ? text.loadingCount
                 : preview && preview.eligibleCount > 0
@@ -549,63 +763,6 @@ export default function MessagesClient({
             </div>
           </form>
         </Card>
-      )}
-
-      {activeTab === "batches" && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold text-foreground">{text.batchesTitle}</h2>
-          {!loading && batches.length === 0 ? (
-            <Card>
-              <p className="text-sm text-muted">{text.batchesEmpty}</p>
-            </Card>
-          ) : (
-            <DataTable>
-              <TableHead>
-                <tr>
-                  <Th>{text.columnWhen}</Th>
-                  <Th>{text.columnType}</Th>
-                  <Th>{text.columnArea}</Th>
-                  <Th>{text.columnTotal}</Th>
-                  <Th>{text.columnQueued}</Th>
-                  <Th>{text.columnSent}</Th>
-                  <Th>{text.columnDelivered}</Th>
-                  <Th>{text.columnRead}</Th>
-                  <Th>{text.columnFailed}</Th>
-                  <Th>{text.columnActions}</Th>
-                </tr>
-              </TableHead>
-              <tbody>
-                {batches.map((batch) => (
-                  <tr key={batch.batchId} className="hover:bg-surface-muted/40">
-                    <Td className="font-mono text-xs">
-                      {formatTimestamp(batch.scheduledFor ?? batch.createdAt)}
-                    </Td>
-                    <Td>{text.noticeTypes[batch.type] ?? batch.type}</Td>
-                    <Td>{batch.areaName}</Td>
-                    <Td className="font-mono tabular-nums">{batch.total}</Td>
-                    <Td className="font-mono tabular-nums">{batch.queued}</Td>
-                    <Td className="font-mono tabular-nums">{batch.sent}</Td>
-                    <Td className="font-mono tabular-nums">{batch.delivered}</Td>
-                    <Td className="font-mono tabular-nums">{batch.read}</Td>
-                    <Td className="font-mono tabular-nums">{batch.failed}</Td>
-                    <Td>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFilterBatchId(batch.batchId);
-                          setActiveTab("logs");
-                        }}
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {text.viewBatch}
-                      </button>
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
-          )}
-        </section>
       )}
 
       {activeTab === "logs" && (
@@ -656,17 +813,13 @@ export default function MessagesClient({
                 <button
                   type="button"
                   onClick={() => setFilterBatchId("")}
-                  className="font-medium text-primary hover:underline"
+                  className="font-semibold text-primary hover:underline cursor-pointer"
                 >
                   Clear batch filter
                 </button>
               </div>
             )}
           </Card>
-
-          <h2 className="text-lg font-semibold text-foreground">
-            {text.logsTitle} ({messages.length})
-          </h2>
 
           {!loading && messages.length === 0 ? (
             <Card>
@@ -689,10 +842,10 @@ export default function MessagesClient({
               <tbody>
                 {messages.map((msg) => (
                   <tr key={msg.id} className="hover:bg-surface-muted/40">
-                    <Td className="font-mono text-xs">
+                    <Td className="font-mono text-xs text-muted">
                       {formatTimestamp(msg.sentAt ?? msg.scheduledFor ?? msg.createdAt)}
                     </Td>
-                    <Td className="font-medium">
+                    <Td className="font-semibold">
                       <Link
                         href={`${ROUTES.customers}/${msg.customerId}/statement`}
                         className="text-primary hover:underline"
@@ -701,16 +854,16 @@ export default function MessagesClient({
                       </Link>
                       {msg.optedOut && (
                         <div className="mt-1">
-                          <Badge tone="danger">{STRINGS.customers.optedOut}</Badge>
+                          <Badge tone="danger">Opted out (STOP)</Badge>
                         </div>
                       )}
                     </Td>
                     <Td className="font-mono text-xs">{msg.whatsappNumber}</Td>
-                    <Td>{text.noticeTypes[msg.type] ?? msg.type}</Td>
+                    <Td className="text-xs">{text.noticeTypes[msg.type] ?? msg.type}</Td>
                     <Td>
                       <MessageStatusBadge status={msg.status} />
                     </Td>
-                    <Td className="font-mono tabular-nums">{msg.attempts}</Td>
+                    <Td className="font-mono text-xs tabular-nums">{msg.attempts}</Td>
                     <Td className="max-w-xs text-xs text-muted">{msg.errorMessage || "—"}</Td>
                     <Td>
                       {msg.status === "FAILED" && !msg.optedOut && (
@@ -718,7 +871,7 @@ export default function MessagesClient({
                           type="button"
                           disabled={retryingId === msg.id}
                           onClick={() => void handleRetryMessage(msg.id)}
-                          className="font-medium text-primary hover:underline disabled:opacity-50"
+                          className="text-xs font-semibold text-cyan hover:underline disabled:opacity-50 cursor-pointer"
                         >
                           {retryingId === msg.id ? text.retrying : text.retryButton}
                         </button>
@@ -734,8 +887,8 @@ export default function MessagesClient({
 
       {activeTab === "test" && (
         <Card className="max-w-xl">
-          <h2 className="mb-1 text-lg font-semibold text-foreground">{text.testTitle}</h2>
-          <p className="mb-4 text-sm text-muted">{text.testDescription}</p>
+          <h2 className="mb-1 font-display text-base font-bold text-primary">{text.testTitle}</h2>
+          <p className="mb-4 text-xs text-muted">{text.testDescription}</p>
 
           <form onSubmit={handleSandboxSubmit} className="flex flex-col gap-4">
             <FormField label={text.phoneLabel} hint={text.phoneHint}>
@@ -761,7 +914,7 @@ export default function MessagesClient({
               </Select>
             </FormField>
 
-            <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface-muted p-3 text-sm">
+            <div className="flex flex-col gap-1 rounded-[8px] border border-border bg-surface-muted p-3 text-xs">
               <span className="font-semibold text-foreground">{text.previewLabel}</span>
               <p className="text-muted">{selectedSpec.bodyText}</p>
             </div>

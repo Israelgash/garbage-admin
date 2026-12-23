@@ -16,7 +16,7 @@ export function BillStatusBadge({
         ? "danger"
         : status === "PART_PAID"
           ? "warning"
-          : "neutral";
+          : "cyan";
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -50,8 +50,20 @@ export function MessageStatusBadge({ status }: { status: string }) {
       : status === "FAILED"
         ? "danger"
         : status === "SENT"
-          ? "warning"
-          : "neutral";
+          ? "cyan"
+          : "warning";
 
+  return <Badge tone={tone}>{label}</Badge>;
+}
+
+export function TruckStatusBadge({ status }: { status: string }) {
+  const label =
+    status === "ON_TRACK"
+      ? "On track"
+      : status === "DELAYED"
+        ? "Delayed"
+        : "Completed";
+  const tone =
+    status === "ON_TRACK" || status === "COMPLETED" ? "success" : "warning";
   return <Badge tone={tone}>{label}</Badge>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ErrorAlert } from "@/components/ui/Alert";
@@ -47,7 +48,7 @@ export default function LoginPage() {
       </div>
       <Card>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <h1 className="text-xl font-semibold text-foreground">{STRINGS.login.title}</h1>
+          <h1 className="font-display text-xl font-bold text-primary">{STRINGS.login.title}</h1>
           <FormField label={STRINGS.login.email}>
             <Input
               type="email"
@@ -70,6 +71,12 @@ export default function LoginPage() {
           </Button>
         </form>
       </Card>
+      <div className="text-center text-xs text-muted">
+        Looking for your household pickup schedule?{" "}
+        <Link href={ROUTES.portal} className="font-semibold text-cyan hover:underline">
+          Open Resident Portal →
+        </Link>
+      </div>
     </main>
   );
 }
