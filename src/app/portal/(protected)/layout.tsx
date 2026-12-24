@@ -23,6 +23,20 @@ export default async function PortalProtectedLayout({ children }: { children: Re
             <button className="rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-muted">Log out</button>
           </form>
         </div>
+        <nav className="mx-auto flex max-w-6xl gap-4 overflow-x-auto px-4 pb-3 text-sm sm:px-6">
+          {[
+            ["/portal/dashboard", "Dashboard"],
+            ["/portal/bills", "Bills"],
+            ["/portal/payments", "Payments"],
+            ["/portal/schedule", "Schedule"],
+            ["/portal/support", "Support"],
+            ["/portal/profile", "Profile"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="whitespace-nowrap text-muted hover:text-foreground transition-colors">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
     </div>

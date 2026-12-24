@@ -148,6 +148,22 @@ export default function CustomersPage() {
     }
   }
 
+  async function revokePortalInvite(customer: CustomerRow) {
+    if (!window.confirm(`Revoke pending portal invitations for ${customer.name}?`)) return;
+    setActionError("");
+    try {
+      const res = await fetch(`${API_ROUTES.customers}/${customer.id}/portal-invitation`, { method: "DELETE" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setActionError(data?.error ?? STRINGS.errors.server);
+        return;
+      }
+      setRefreshTick((t) => t + 1);
+    } catch {
+      setActionError(STRINGS.errors.network);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
@@ -292,6 +308,13 @@ export default function CustomersPage() {
                               className="text-primary hover:text-primary-hover hover:underline"
                             >
                               Invite to portal
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void revokePortalInvite(customer)}
+                              className="text-muted hover:text-foreground hover:underline"
+                            >
+                              Revoke invite
                             </button>
                             <button
                               type="button"
