@@ -75,7 +75,8 @@ export default async function PortalDashboardPage() {
             <Link href="/portal/payments" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><CreditCard className="h-4 w-4 text-primary" />View payments</Link>
             <Link href="/portal/schedule" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><CalendarDays className="h-4 w-4 text-primary" />Collection schedule</Link>
             <Link href="/portal/support" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><Phone className="h-4 w-4 text-primary" />Request support</Link>
-            <Link href="/portal/profile" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition sm:col-span-2"><UserCircle2 className="h-4 w-4 text-primary" />View profile</Link>
+            <Link href="/portal/statement" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><FileText className="h-4 w-4 text-primary" />Download statement</Link>
+            <Link href="/portal/profile" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><UserCircle2 className="h-4 w-4 text-primary" />View profile</Link>
           </div>
         </Card>
       </div>
