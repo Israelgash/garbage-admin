@@ -615,6 +615,7 @@ export const STRINGS = {
     "/payments": "Payments",
     "/finance": "Finance view",
     "/messages": "Messages",
+    "/support": "Support tickets",
     "/audit": "Audit trail",
     "/users": "Staff users",
   } as Record<string, string>,
