@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +7,7 @@ import { ErrorAlert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
-import { buttonClassName, FormField, Input, Select } from "@/components/ui/FormControls";
+import { FormField, Input, Select } from "@/components/ui/FormControls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ActiveBadge } from "@/components/ui/StatusBadge";
 import type { CustomerOptions, CustomerRow } from "@/lib/customerTypes";
@@ -25,6 +25,7 @@ export default function CustomersPage() {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [editing, setEditing] = useState<CustomerRow | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -118,14 +119,28 @@ export default function CustomersPage() {
     if (message) setActionError(message);
   }
 
+  async function copyCustomerId(customer: CustomerRow) {
+    if (!customer.customerCode) return;
+    try {
+      await navigator.clipboard.writeText(customer.customerCode);
+      setCopiedId(customer.id);
+      setTimeout(() => setCopiedId((cur) => (cur === customer.id ? null : cur)), 1500);
+    } catch {
+      // ignore clipboard failures
+    }
+  }
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
         title={text.title}
         subtitle={!loading && !canEdit ? text.readOnly : undefined}
         actions={
           canEdit && (
-            <Link href={`${ROUTES.customers}/import`} className={buttonClassName("secondary")}>
+            <Link
+              href={`${ROUTES.customers}/import`}
+              className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-all"
+            >
               {text.importCsv}
             </Link>
           )
@@ -135,7 +150,11 @@ export default function CustomersPage() {
       <Card>
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label={text.searchLabel}>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name or number"
+            />
           </FormField>
           <FormField label={text.areaFilter}>
             <Select value={areaId} onChange={(e) => setAreaId(e.target.value)}>
@@ -159,11 +178,16 @@ export default function CustomersPage() {
         </div>
       </Card>
 
-      {loading && <p className="text-sm text-muted">{text.loading}</p>}
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted animate-pulse-gentle">
+          <span className="h-3 w-3 rounded-full bg-surface-muted animate-shimmer" />
+          {text.loading}
+        </div>
+      )}
       <ErrorAlert message={loadError} />
       <ErrorAlert message={actionError} />
       {!loading && !loadError && customers.length === 0 && (
-        <Card>
+        <Card className="text-center py-8">
           <p className="text-sm text-muted">{text.empty}</p>
         </Card>
       )}
@@ -171,66 +195,95 @@ export default function CustomersPage() {
       {customers.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-muted">{text.count(customers.length)}</p>
-          <DataTable>
-            <TableHead>
-              <tr>
-                <Th>{text.columnName}</Th>
-                <Th>{text.columnNumber}</Th>
-                <Th>{text.columnArea}</Th>
-                <Th>{text.columnPlan}</Th>
-                <Th>{text.columnStatus}</Th>
-                <Th>{text.columnActions}</Th>
-              </tr>
-            </TableHead>
-            <tbody>
-              {customers.map((customer) => (
-                <tr key={customer.id} className="hover:bg-surface-muted/40">
-                  <Td className="font-medium text-foreground">{customer.name}</Td>
-                  <Td className="font-mono text-xs">{customer.whatsappNumber}</Td>
-                  <Td>{customer.area.name}</Td>
-                  <Td>{customer.plan.name}</Td>
-                  <Td>
-                    <div className="flex flex-wrap gap-1.5">
-                      <ActiveBadge
-                        active={customer.isActive}
-                        activeLabel={text.statusActive}
-                        inactiveLabel={text.statusInactive}
-                      />
-                      {customer.optedOut && <Badge tone="danger">{text.optedOut}</Badge>}
-                    </div>
-                  </Td>
-                  <Td>
-                    <div className="flex flex-wrap gap-3 font-medium">
-                      <Link
-                        href={`${ROUTES.customers}/${customer.id}/statement`}
-                        className="text-primary hover:underline"
-                      >
-                        {text.statement}
-                      </Link>
-                      {canEdit && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setEditing(customer)}
-                            className="text-primary hover:underline"
-                          >
-                            {text.edit}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleActive(customer)}
-                            className="text-muted hover:text-foreground hover:underline"
-                          >
-                            {customer.isActive ? text.deactivate : text.activate}
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </Td>
+          <Card>
+            <DataTable>
+              <TableHead>
+                <tr>
+                  <Th>{text.columnCustomerId}</Th>
+                  <Th>{text.columnName}</Th>
+                  <Th>{text.columnNumber}</Th>
+                  <Th>{text.columnArea}</Th>
+                  <Th>{text.columnPlan}</Th>
+                  <Th>{text.columnStatus}</Th>
+                  <Th className="text-right">{text.columnActions}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </DataTable>
+              </TableHead>
+              <tbody>
+                {customers.map((customer) => (
+                  <tr
+                    key={customer.id}
+                    className="hover:bg-surface-muted/40 transition-colors"
+                  >
+                    <Td className="font-mono text-xs text-muted">
+                      <div className="flex items-center gap-2">
+                        <span>{customer.customerCode ?? "—"}</span>
+                        {customer.customerCode && (
+                          <button
+                            type="button"
+                            onClick={() => void copyCustomerId(customer)}
+                            className="text-primary hover:text-primary-hover hover:underline"
+                          >
+                            {copiedId === customer.id ? text.copied : text.copyId}
+                          </button>
+                        )}
+                      </div>
+                    </Td>
+                    <Td className="font-medium text-foreground">{customer.name}</Td>
+                    <Td className="font-mono text-xs text-muted">
+                      {customer.whatsappNumber}
+                    </Td>
+                    <Td>{customer.area.name}</Td>
+                    <Td>{customer.plan.name}</Td>
+                    <Td>
+                      <div className="flex flex-wrap gap-1.5">
+                        <ActiveBadge
+                          active={customer.isActive}
+                          activeLabel={text.statusActive}
+                          inactiveLabel={text.statusInactive}
+                        />
+                        {customer.optedOut && (
+                          <Badge tone="danger">{text.optedOut}</Badge>
+                        )}
+                        {customer.portalStatus && (
+                          <Badge tone={customer.portalStatus === "ACTIVE" ? "success" : customer.portalStatus === "PENDING_ACTIVATION" ? "warning" : "neutral"}>
+                            {text.portalStatuses[customer.portalStatus] ?? customer.portalStatus}
+                          </Badge>
+                        )}
+                      </div>
+                    </Td>
+                    <Td className="text-right">
+                      <div className="flex flex-wrap gap-2 font-medium">
+                        <Link
+                          href={`${ROUTES.customers}/${customer.id}/statement`}
+                          className="text-primary hover:text-primary-hover hover:underline"
+                        >
+                          {text.statement}
+                        </Link>
+                        {canEdit && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setEditing(customer)}
+                              className="text-primary hover:text-primary-hover hover:underline"
+                            >
+                              {text.edit}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void toggleActive(customer)}
+                              className="text-muted hover:text-foreground hover:underline"
+                            >
+                              {customer.isActive ? text.deactivate : text.activate}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          </Card>
         </div>
       )}
 

@@ -1,4 +1,5 @@
 import { AppError } from "@/lib/errors";
+import { generateCustomerCode } from "@/lib/customerCode";
 import { normalizeWhatsappNumber } from "@/lib/phone";
 import { STRINGS } from "@/lib/strings";
 import * as areaRepository from "@/repositories/areaRepository";
@@ -81,7 +82,8 @@ export async function getCustomerOptions(companyId: string) {
 
 export async function createCustomer(companyId: string, input: unknown) {
   const data = await parseCustomerInput(companyId, input);
-  return customerRepository.create(companyId, data);
+  const customerCode = await generateCustomerCode();
+  return customerRepository.create(companyId, { ...data, customerCode });
 }
 
 export async function updateCustomer(companyId: string, id: string, input: unknown) {

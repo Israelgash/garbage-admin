@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AreaForm, { type AreaFormValues } from "@/components/areas/AreaForm";
 import { ErrorAlert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -60,44 +61,61 @@ export default function AreasPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={STRINGS.areas.title} />
+    <div className="flex flex-col gap-6 animate-fade-in">
+      <PageHeader
+        title={STRINGS.areas.title}
+        subtitle="Manage collection areas and their weekly pickup schedules."
+      />
 
-      {loading && <p className="text-sm text-muted">{STRINGS.areas.loading}</p>}
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted animate-pulse-gentle">
+          <span className="h-3 w-3 rounded-full bg-surface-muted animate-shimmer" />
+          {STRINGS.areas.loading}
+        </div>
+      )}
       <ErrorAlert message={loadError} />
       {!loading && !loadError && areas.length === 0 && (
-        <Card>
+        <Card className="text-center py-8">
           <p className="text-sm text-muted">{STRINGS.areas.empty}</p>
         </Card>
       )}
 
       {areas.length > 0 && (
-        <DataTable>
-          <TableHead>
-            <tr>
-              <Th>{STRINGS.areas.columnName}</Th>
-              <Th>{STRINGS.areas.columnDay}</Th>
-              <Th>{STRINGS.areas.columnActions}</Th>
-            </tr>
-          </TableHead>
-          <tbody>
-            {areas.map((area) => (
-              <tr key={area.id} className="hover:bg-surface-muted/40">
-                <Td className="font-medium text-foreground">{area.name}</Td>
-                <Td>{STRINGS.weekdays[area.collectionDay]}</Td>
-                <Td>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(area)}
-                    className="font-medium text-primary hover:underline"
-                  >
-                    {STRINGS.areas.edit}
-                  </button>
-                </Td>
+        <Card>
+          <DataTable>
+            <TableHead>
+              <tr>
+                <Th>{STRINGS.areas.columnName}</Th>
+                <Th>{STRINGS.areas.columnDay}</Th>
+                <Th className="text-right">{STRINGS.areas.columnActions}</Th>
               </tr>
-            ))}
-          </tbody>
-        </DataTable>
+            </TableHead>
+            <tbody>
+              {areas.map((area) => (
+                <tr
+                  key={area.id}
+                  className="hover:bg-surface-muted/40 transition-colors"
+                >
+                  <Td className="font-medium text-foreground">{area.name}</Td>
+                  <Td>
+                    <Badge tone="info">
+                      {STRINGS.weekdays[area.collectionDay]}
+                    </Badge>
+                  </Td>
+                  <Td className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(area)}
+                      className="font-medium text-primary hover:text-primary-hover hover:underline"
+                    >
+                      {STRINGS.areas.edit}
+                    </button>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </Card>
       )}
 
       <Card>

@@ -83,62 +83,77 @@ export default function PlansPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={text.title} />
+    <div className="flex flex-col gap-6 animate-fade-in">
+      <PageHeader
+        title={text.title}
+        subtitle="Manage monthly rate plans for households and businesses."
+      />
 
-      {loading && <p className="text-sm text-muted">{text.loading}</p>}
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted animate-pulse-gentle">
+          <span className="h-3 w-3 rounded-full bg-surface-muted animate-shimmer" />
+          {text.loading}
+        </div>
+      )}
       <ErrorAlert message={loadError} />
       <ErrorAlert message={actionError} />
       {!loading && !loadError && plans.length === 0 && (
-        <Card>
+        <Card className="text-center py-8">
           <p className="text-sm text-muted">{text.empty}</p>
         </Card>
       )}
 
       {plans.length > 0 && (
-        <DataTable>
-          <TableHead>
-            <tr>
-              <Th>{text.columnName}</Th>
-              <Th>{text.columnRate}</Th>
-              <Th>{text.columnStatus}</Th>
-              <Th>{text.columnActions}</Th>
-            </tr>
-          </TableHead>
-          <tbody>
-            {plans.map((plan) => (
-              <tr key={plan.id} className="hover:bg-surface-muted/40">
-                <Td className="font-medium text-foreground">{plan.name}</Td>
-                <Td className="font-mono tabular-nums">{formatMoney(plan.monthlyRate)}</Td>
-                <Td>
-                  <ActiveBadge
-                    active={plan.isActive}
-                    activeLabel={text.statusActive}
-                    inactiveLabel={text.statusInactive}
-                  />
-                </Td>
-                <Td>
-                  <div className="flex gap-3 font-medium">
-                    <button
-                      type="button"
-                      onClick={() => setEditing(plan)}
-                      className="text-primary hover:underline"
-                    >
-                      {text.edit}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void toggleActive(plan)}
-                      className="text-muted hover:text-foreground hover:underline"
-                    >
-                      {plan.isActive ? text.deactivate : text.activate}
-                    </button>
-                  </div>
-                </Td>
+        <Card>
+          <DataTable>
+            <TableHead>
+              <tr>
+                <Th>{text.columnName}</Th>
+                <Th className="text-right">{text.columnRate}</Th>
+                <Th>{text.columnStatus}</Th>
+                <Th className="text-right">{text.columnActions}</Th>
               </tr>
-            ))}
-          </tbody>
-        </DataTable>
+            </TableHead>
+            <tbody>
+              {plans.map((plan) => (
+                <tr
+                  key={plan.id}
+                  className="hover:bg-surface-muted/40 transition-colors"
+                >
+                  <Td className="font-medium text-foreground">{plan.name}</Td>
+                  <Td className="font-mono tabular-nums text-muted text-right">
+                    {formatMoney(plan.monthlyRate)}
+                  </Td>
+                  <Td>
+                    <ActiveBadge
+                      active={plan.isActive}
+                      activeLabel={text.statusActive}
+                      inactiveLabel={text.statusInactive}
+                    />
+                  </Td>
+                  <Td className="text-right">
+                    <div className="flex gap-2 font-medium">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(plan)}
+                        className="text-primary hover:text-primary-hover hover:underline"
+                      >
+                        {text.edit}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void toggleActive(plan)}
+                        className="text-muted hover:text-foreground hover:underline"
+                      >
+                        {plan.isActive ? text.deactivate : text.activate}
+                      </button>
+                    </div>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </Card>
       )}
 
       <Card>

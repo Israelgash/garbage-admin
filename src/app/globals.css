@@ -1,21 +1,78 @@
 @import "tailwindcss";
 
+/* ── Crystal Water Blue design tokens ─────────────────────────────── */
+
+/* Light mode (default) */
 :root {
-  --background: #f6f8f7;
-  --surface: #ffffff;
-  --surface-muted: #eef3f0;
-  --foreground: #0f241c;
-  --muted: #52665d;
-  --border: #d7e2dc;
-  --primary: #0f766e;
-  --primary-hover: #115e59;
-  --primary-foreground: #ffffff;
-  --accent: #15803d;
-  --accent-soft: #dcfce7;
-  --warning: #b45309;
-  --warning-soft: #fef3c7;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
+  --background: #F5FAFC;
+  --surface: #FFFFFF;
+  --surface-muted: #EAF5F9;
+  --foreground: #344F5C;
+  --muted: #708995;
+  --border: #DCEBF0;
+
+  --primary: #55B4D6;
+  --primary-hover: #278BAF;
+  --primary-foreground: #FFFFFF;
+
+  --accent: #83CDE8;
+  --accent-soft: #C8EAF1;
+
+  --success: #55B4D6;
+  --success-soft: #C8EAF1;
+
+  --warning: #B9E7F5;
+  --warning-soft: #E8F7FB;
+
+  --danger: #278BAF;
+  --danger-soft: #E8F7FB;
+
+  --info: #83CDE8;
+  --info-soft: #C8EAF1;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, var(--font-manrope);
+  --font-heading: var(--font-plus-jakarta);
+  --font-mono: var(--font-jetbrains-mono);
+
+  --radius: 0.75rem;
+  --shadow-xs: 0 1px 2px 0 rgb(39 139 175 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(39 139 175 / 0.08), 0 1px 2px -1px rgb(39 139 175 / 0.05);
+  --shadow: 0 4px 6px -1px rgb(39 139 175 / 0.1), 0 2px 4px -2px rgb(39 139 175 / 0.06);
+  --shadow-lg: 0 10px 15px -3px rgb(39 139 175 / 0.12), 0 4px 6px -4px rgb(39 139 175 / 0.08);
+}
+
+/* Dark mode — soft charcoal-teal, NOT navy */
+.dark {
+  --background: #172A32;
+  --surface: #203943;
+  --surface-muted: #294652;
+  --foreground: #EFFAFF;
+  --muted: #B6D2DD;
+  --border: #365664;
+
+  --primary: #55B4D6;
+  --primary-hover: #83CDE8;
+  --primary-foreground: #142C35;
+
+  --accent: #83CDE8;
+  --accent-soft: #294652;
+
+  --success: #55B4D6;
+  --success-soft: #294652;
+
+  --warning: #B9E7F5;
+  --warning-soft: #294652;
+
+  --danger: #278BAF;
+  --danger-soft: #294652;
+
+  --info: #83CDE8;
+  --info-soft: #294652;
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
@@ -25,16 +82,28 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-plus-jakarta);
+
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, var(--font-manrope);
+  --font-heading: var(--font-plus-jakarta);
   --font-mono: var(--font-jetbrains-mono);
 }
 
@@ -42,11 +111,89 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html {
+  transition: background-color 0.3s ease;
 }
 
 @media print {
   body {
     background: #ffffff;
     color: #000000;
+  }
+  .dark {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --foreground: #000000;
+    --muted: #666666;
+    --border: #cccccc;
+  }
+}
+
+/* ── Animations ─────────────────────────────────────────────────── */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulseGentle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.4s ease-out forwards;
+}
+
+.animate-pulse-gentle {
+  animation: pulseGentle 2.5s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #F5FAFC 0%, #EAF5F9 50%, #F5FAFC 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* ── Skeleton loading ───────────────────────────────────────────── */
+
+.skeleton {
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton.animate-shimmer {
+  opacity: 0.6;
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

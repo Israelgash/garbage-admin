@@ -37,7 +37,7 @@ export default async function CustomerStatementPage({
   const canViewMessages = canAccess(session.role, ROUTES.messages);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 print:max-w-none">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 print:max-w-none animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <Link href={ROUTES.customers} className={buttonClassName("secondary")}>
           {text.backToCustomers}
@@ -127,14 +127,14 @@ export default async function CustomerStatementPage({
             </TableHead>
             <tbody>
               {statement.bills.map((bill) => (
-                <tr key={bill.id}>
+                <tr key={bill.id} className="hover:bg-surface-muted/40 transition-colors">
                   <Td className="font-medium text-foreground">
                     {formatMonthLabel(bill.billingMonth)}
                   </Td>
-                  <Td className="font-mono text-xs">{bill.dueDate}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(bill.amount)}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(bill.paidAmount)}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(bill.balance)}</Td>
+                  <Td className="font-mono text-xs text-muted">{bill.dueDate}</Td>
+                  <Td className="font-mono tabular-nums text-muted">{formatMoney(bill.amount)}</Td>
+                  <Td className="font-mono tabular-nums text-muted">{formatMoney(bill.paidAmount)}</Td>
+                  <Td className="font-mono tabular-nums text-muted">{formatMoney(bill.balance)}</Td>
                   <Td>
                     <BillStatusBadge status={bill.status} />
                   </Td>
@@ -143,7 +143,7 @@ export default async function CustomerStatementPage({
                       {bill.balance > 0 && (
                         <Link
                           href={`${ROUTES.payments}?billId=${bill.id}`}
-                          className="font-medium text-primary hover:underline"
+                          className="font-medium text-primary hover:text-primary-hover hover:underline"
                         >
                           {text.recordPayment}
                         </Link>
@@ -177,12 +177,12 @@ export default async function CustomerStatementPage({
             </TableHead>
             <tbody>
               {statement.payments.map((payment) => (
-                <tr key={payment.id}>
-                  <Td className="font-mono text-xs">{payment.paidAt}</Td>
+                <tr key={payment.id} className="hover:bg-surface-muted/40 transition-colors">
+                  <Td className="font-mono text-xs text-muted">{payment.paidAt}</Td>
                   <Td>{formatMonthLabel(payment.billingMonth)}</Td>
                   <Td>{STRINGS.payments.methods[payment.method] ?? payment.method}</Td>
-                  <Td className="font-mono text-xs">{payment.reference || "—"}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(payment.amount)}</Td>
+                  <Td className="font-mono text-xs text-muted">{payment.reference || "—"}</Td>
+                  <Td className="font-mono tabular-nums text-muted">{formatMoney(payment.amount)}</Td>
                   <Td className="text-muted">{payment.recordedByName}</Td>
                 </tr>
               ))}

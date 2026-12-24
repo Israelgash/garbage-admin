@@ -113,14 +113,22 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader title={text.title} subtitle={text.subtitle} />
 
       <ErrorAlert message={loadError} />
       <ErrorAlert message={actionError} />
 
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted animate-pulse-gentle">
+          <span className="h-3 w-3 rounded-full bg-surface-muted animate-shimmer" />
+          Loading staff...
+        </div>
+      )}
+
       {!loading && users.length > 0 && (
-        <DataTable>
+        <Card>
+          <DataTable>
           <TableHead>
             <tr>
               <Th>{text.columnName}</Th>
@@ -159,7 +167,8 @@ export default function UsersPage() {
               </tr>
             ))}
           </tbody>
-        </DataTable>
+          </DataTable>
+        </Card>
       )}
 
       <Card className="max-w-lg">
