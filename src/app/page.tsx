@@ -1,6 +1,6 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CheckCircle2, Clock3, CreditCard, MapPin, Phone, Recycle, ShieldCheck, Truck, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Clock3, CreditCard, MapPin, Phone, ShieldCheck, Truck, Users } from "lucide-react";
 import BrandLogo from "@/components/ui/BrandLogo";
 import { db } from "@/lib/db";
 

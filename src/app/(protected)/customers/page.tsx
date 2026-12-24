@@ -130,6 +130,24 @@ export default function CustomersPage() {
     }
   }
 
+  async function generatePortalInvite(customer: CustomerRow) {
+    setActionError("");
+    try {
+      const res = await fetch(`${API_ROUTES.customers}/${customer.id}/portal-invitation`, { method: "POST" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setActionError(data?.error ?? STRINGS.errors.server);
+        return;
+      }
+      const url = data.activationUrl || `${window.location.origin}${data.activationPath}`;
+      await navigator.clipboard.writeText(url).catch(() => {});
+      window.prompt("Portal activation link (copied to clipboard when possible). Share it securely with the customer:", url);
+      setRefreshTick((t) => t + 1);
+    } catch {
+      setActionError(STRINGS.errors.network);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
@@ -267,6 +285,13 @@ export default function CustomersPage() {
                               className="text-primary hover:text-primary-hover hover:underline"
                             >
                               {text.edit}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void generatePortalInvite(customer)}
+                              className="text-primary hover:text-primary-hover hover:underline"
+                            >
+                              Invite to portal
                             </button>
                             <button
                               type="button"
