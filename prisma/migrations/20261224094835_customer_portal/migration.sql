@@ -1,4 +1,4 @@
-﻿-- Customer portal foundation
+-- Customer portal foundation
 CREATE TYPE "CustomerPortalStatus" AS ENUM ('PENDING_ACTIVATION', 'ACTIVE', 'SUSPENDED', 'DEACTIVATED');
 CREATE TYPE "SupportTicketCategory" AS ENUM ('MISSED_COLLECTION', 'SERVICE_COMPLAINT', 'BILLING_ENQUIRY', 'PAYMENT_ENQUIRY', 'GENERAL');
 CREATE TYPE "SupportTicketStatus" AS ENUM ('SUBMITTED', 'UNDER_REVIEW', 'IN_PROGRESS', 'RESOLVED', 'CLOSED');
