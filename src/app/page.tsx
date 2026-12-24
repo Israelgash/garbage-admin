@@ -220,6 +220,29 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-primary">Testimonials</p>
+          <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground">Trusted by communities we serve.</h2>
+          <p className="mt-3 text-sm text-muted">Sample testimonials shown for layout preview during development — replace with verified customer feedback before production publication.</p>
+        </div>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {[
+            { quote: "Collections have become more predictable and our area is noticeably cleaner.", name: "Sample Resident", role: "Residential customer (sample)" },
+            { quote: "The billing records are clear and easy to follow. It saves us time every month.", name: "Sample Business Owner", role: "Commercial customer (sample)" },
+            { quote: "Having one place for schedules, bills, and support makes communication much easier.", name: "Sample Community Representative", role: "Community contact (sample)" },
+          ].map((t) => (
+            <figure key={t.name} className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+              <blockquote className="text-sm leading-7 text-muted">“{t.quote}”</blockquote>
+              <figcaption className="mt-4">
+                <p className="text-sm font-semibold text-foreground">{t.name}</p>
+                <p className="text-xs text-muted">{t.role}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
       <section id="contact" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
@@ -287,8 +310,8 @@ export default async function Home() {
           <div>
             <p className="text-sm font-semibold">Legal</p>
             <ul className="mt-3 space-y-2 text-sm text-[#B9D3DC]">
-              <li><span>Privacy Policy (to be published)</span></li>
-              <li><span>Terms and Conditions (to be published)</span></li>
+              <li><Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-white">Terms and Conditions</Link></li>
             </ul>
           </div>
         </div>
