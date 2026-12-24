@@ -1,4 +1,5 @@
 import { parseCsv } from "@/lib/csv";
+import { generateCustomerCode } from "@/lib/customerCode";
 import { AppError } from "@/lib/errors";
 import { normalizeWhatsappNumber } from "@/lib/phone";
 import { STRINGS } from "@/lib/strings";
@@ -24,7 +25,7 @@ export type CsvValidationResult = {
   totalRows: number;
   validCount: number;
   badRows: BadCsvRow[];
-  validRows: customerRepository.CustomerData[];
+  validRows: (customerRepository.CustomerData & { customerCode: string })[];
 };
 
 function normalizeHeader(header: string): string {
@@ -86,7 +87,7 @@ export async function validateCustomerCsv(
   const existingNumbers = new Set(existingCustomers.map((c) => c.whatsappNumber));
   const seenInCsv = new Set<string>();
 
-  const validRows: customerRepository.CustomerData[] = [];
+  const validRows: (customerRepository.CustomerData & { customerCode: string })[] = [];
   const badRows: BadCsvRow[] = [];
 
   for (let i = 0; i < dataRows.length; i += 1) {
@@ -143,6 +144,7 @@ export async function validateCustomerCsv(
         areaId,
         planId,
         isActive: true,
+        customerCode: "", // placeholder; assigned at import commit time
       });
     }
   }
@@ -173,7 +175,11 @@ export async function importCustomerCsv(
 
   let importedCount = 0;
   if (result.validRows.length > 0) {
-    const created = await customerRepository.createMany(companyId, result.validRows);
+    const rowsWithCodes = [];
+    for (const row of result.validRows) {
+      rowsWithCodes.push({ ...row, customerCode: await generateCustomerCode() });
+    }
+    const created = await customerRepository.createMany(companyId, rowsWithCodes);
     importedCount = created.count;
   }
 

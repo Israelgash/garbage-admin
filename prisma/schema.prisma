@@ -50,6 +50,29 @@ enum MessageStatus {
   FAILED
 }
 
+enum CustomerPortalStatus {
+  PENDING_ACTIVATION
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum SupportTicketCategory {
+  MISSED_COLLECTION
+  SERVICE_COMPLAINT
+  BILLING_ENQUIRY
+  PAYMENT_ENQUIRY
+  GENERAL
+}
+
+enum SupportTicketStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
 model Company {
   id        String   @id @default(uuid())
   name      String
@@ -77,9 +100,10 @@ model User {
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
 
-  billsCreated     Bill[]
-  paymentsRecorded Payment[]
-  messagesSent     Message[]
+  billsCreated             Bill[]
+  paymentsRecorded         Payment[]
+  messagesSent             Message[]
+  portalInvitationsCreated CustomerPortalInvitation[] @relation("PortalInvitationCreatedBy")
 
   @@index([companyId])
   @@map("users")
@@ -114,26 +138,35 @@ model Plan {
 }
 
 model Customer {
-  id             String   @id @default(uuid())
+  id             String               @id @default(uuid())
   companyId      String
-  company        Company  @relation(fields: [companyId], references: [id])
+  company        Company              @relation(fields: [companyId], references: [id])
+  customerCode   String               @unique
   name           String
   whatsappNumber String
+  phoneNumber    String?
+  email          String?
   address        String
   areaId         String
-  area           Area     @relation(fields: [areaId], references: [id])
+  area           Area                 @relation(fields: [areaId], references: [id])
   planId         String
-  plan           Plan     @relation(fields: [planId], references: [id])
-  isActive       Boolean  @default(true)
-  optedOut       Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  plan           Plan                 @relation(fields: [planId], references: [id])
+  isActive       Boolean              @default(true)
+  optedOut       Boolean              @default(false)
+  portalStatus   CustomerPortalStatus @default(PENDING_ACTIVATION)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
 
-  bills    Bill[]
-  messages Message[]
+  bills               Bill[]
+  messages            Message[]
+  portalAccount       CustomerPortalAccount?
+  portalInvitations   CustomerPortalInvitation[]
+  supportTickets      SupportTicket[]
+  notifications       CustomerNotification[]
 
   @@index([companyId])
   @@index([areaId])
+  @@index([companyId, customerCode])
   @@map("customers")
 }
 
@@ -208,4 +241,67 @@ model Message {
   @@index([customerId])
   @@index([providerMessageId])
   @@map("messages")
+}
+
+model CustomerPortalAccount {
+  id           String    @id @default(uuid())
+  customerId   String    @unique
+  customer     Customer  @relation(fields: [customerId], references: [id])
+  passwordHash String
+  activatedAt  DateTime?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("customer_portal_accounts")
+}
+
+model CustomerPortalInvitation {
+  id          String    @id @default(uuid())
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  revokedAt   DateTime?
+  createdById String?
+  createdBy   User?     @relation("PortalInvitationCreatedBy", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([expiresAt])
+  @@map("customer_portal_invitations")
+}
+
+model SupportTicket {
+  id          String                @id @default(uuid())
+  companyId   String
+  customerId  String
+  customer    Customer              @relation(fields: [customerId], references: [id])
+  category    SupportTicketCategory
+  subject     String
+  description String
+  status      SupportTicketStatus   @default(SUBMITTED)
+  adminNotes  String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@index([companyId, status, createdAt])
+  @@index([customerId, createdAt])
+  @@map("support_tickets")
+}
+
+model CustomerNotification {
+  id         String   @id @default(uuid())
+  companyId  String
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  title      String
+  body       String
+  readAt     DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([companyId, createdAt])
+  @@map("customer_notifications")
 }

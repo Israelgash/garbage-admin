@@ -55,6 +55,7 @@ describe("Customer CSV validation (B3)", () => {
       areaId: "area-1",
       planId: "plan-1",
       isActive: true,
+      customerCode: "",
     });
     expect(result.badRows.map((r) => r.rowNumber)).toEqual([3, 4, 5]);
   });

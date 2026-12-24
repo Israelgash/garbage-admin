@@ -357,7 +357,7 @@ export default function MessagesClient({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
         title={text.title}
         subtitle={text.subtitle}
@@ -555,11 +555,12 @@ export default function MessagesClient({
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold text-foreground">{text.batchesTitle}</h2>
           {!loading && batches.length === 0 ? (
-            <Card>
+            <Card className="text-center py-8">
               <p className="text-sm text-muted">{text.batchesEmpty}</p>
             </Card>
           ) : (
-            <DataTable>
+            <Card>
+              <DataTable>
               <TableHead>
                 <tr>
                   <Th>{text.columnWhen}</Th>
@@ -576,18 +577,18 @@ export default function MessagesClient({
               </TableHead>
               <tbody>
                 {batches.map((batch) => (
-                  <tr key={batch.batchId} className="hover:bg-surface-muted/40">
-                    <Td className="font-mono text-xs">
+                  <tr key={batch.batchId} className="hover:bg-surface-muted/40 transition-colors">
+                    <Td className="font-mono text-xs text-muted">
                       {formatTimestamp(batch.scheduledFor ?? batch.createdAt)}
                     </Td>
                     <Td>{text.noticeTypes[batch.type] ?? batch.type}</Td>
                     <Td>{batch.areaName}</Td>
-                    <Td className="font-mono tabular-nums">{batch.total}</Td>
-                    <Td className="font-mono tabular-nums">{batch.queued}</Td>
-                    <Td className="font-mono tabular-nums">{batch.sent}</Td>
-                    <Td className="font-mono tabular-nums">{batch.delivered}</Td>
-                    <Td className="font-mono tabular-nums">{batch.read}</Td>
-                    <Td className="font-mono tabular-nums">{batch.failed}</Td>
+                    <Td className="font-mono tabular-nums text-muted">{batch.total}</Td>
+                    <Td className="font-mono tabular-nums text-muted">{batch.queued}</Td>
+                    <Td className="font-mono tabular-nums text-muted">{batch.sent}</Td>
+                    <Td className="font-mono tabular-nums text-muted">{batch.delivered}</Td>
+                    <Td className="font-mono tabular-nums text-muted">{batch.read}</Td>
+                    <Td className="font-mono tabular-nums text-muted">{batch.failed}</Td>
                     <Td>
                       <button
                         type="button"
@@ -595,7 +596,7 @@ export default function MessagesClient({
                           setFilterBatchId(batch.batchId);
                           setActiveTab("logs");
                         }}
-                        className="font-medium text-primary hover:underline"
+                        className="font-medium text-primary hover:text-primary-hover hover:underline"
                       >
                         {text.viewBatch}
                       </button>
@@ -603,7 +604,8 @@ export default function MessagesClient({
                   </tr>
                 ))}
               </tbody>
-            </DataTable>
+              </DataTable>
+            </Card>
           )}
         </section>
       )}
@@ -669,11 +671,12 @@ export default function MessagesClient({
           </h2>
 
           {!loading && messages.length === 0 ? (
-            <Card>
+            <Card className="text-center py-8">
               <p className="text-sm text-muted">{text.logsEmpty}</p>
             </Card>
           ) : (
-            <DataTable>
+            <Card>
+              <DataTable>
               <TableHead>
                 <tr>
                   <Th>{text.columnWhen}</Th>
@@ -688,14 +691,14 @@ export default function MessagesClient({
               </TableHead>
               <tbody>
                 {messages.map((msg) => (
-                  <tr key={msg.id} className="hover:bg-surface-muted/40">
-                    <Td className="font-mono text-xs">
+                  <tr key={msg.id} className="hover:bg-surface-muted/40 transition-colors">
+                    <Td className="font-mono text-xs text-muted">
                       {formatTimestamp(msg.sentAt ?? msg.scheduledFor ?? msg.createdAt)}
                     </Td>
                     <Td className="font-medium">
                       <Link
                         href={`${ROUTES.customers}/${msg.customerId}/statement`}
-                        className="text-primary hover:underline"
+                        className="text-primary hover:text-primary-hover hover:underline"
                       >
                         {msg.customerName}
                       </Link>
@@ -705,12 +708,12 @@ export default function MessagesClient({
                         </div>
                       )}
                     </Td>
-                    <Td className="font-mono text-xs">{msg.whatsappNumber}</Td>
+                    <Td className="font-mono text-xs text-muted">{msg.whatsappNumber}</Td>
                     <Td>{text.noticeTypes[msg.type] ?? msg.type}</Td>
                     <Td>
                       <MessageStatusBadge status={msg.status} />
                     </Td>
-                    <Td className="font-mono tabular-nums">{msg.attempts}</Td>
+                    <Td className="font-mono tabular-nums text-muted">{msg.attempts}</Td>
                     <Td className="max-w-xs text-xs text-muted">{msg.errorMessage || "—"}</Td>
                     <Td>
                       {msg.status === "FAILED" && !msg.optedOut && (
@@ -718,7 +721,7 @@ export default function MessagesClient({
                           type="button"
                           disabled={retryingId === msg.id}
                           onClick={() => void handleRetryMessage(msg.id)}
-                          className="font-medium text-primary hover:underline disabled:opacity-50"
+                          className="font-medium text-primary hover:text-primary-hover hover:underline disabled:opacity-50"
                         >
                           {retryingId === msg.id ? text.retrying : text.retryButton}
                         </button>
@@ -727,7 +730,8 @@ export default function MessagesClient({
                   </tr>
                 ))}
               </tbody>
-            </DataTable>
+              </DataTable>
+            </Card>
           )}
         </section>
       )}

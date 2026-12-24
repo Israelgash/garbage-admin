@@ -3,7 +3,7 @@ export function ErrorAlert({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-medium text-danger"
+      className="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-medium text-danger animate-fade-in"
     >
       {message}
     </div>
@@ -15,7 +15,7 @@ export function StatusAlert({ message }: { message: string }) {
   return (
     <div
       role="status"
-      className="rounded-lg border border-accent/30 bg-accent-soft px-4 py-3 text-sm font-medium text-accent"
+      className="rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-sm font-medium text-success animate-fade-in"
     >
       {message}
     </div>

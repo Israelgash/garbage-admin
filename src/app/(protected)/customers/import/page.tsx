@@ -105,7 +105,7 @@ export default function CustomerImportPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
         title={text.title}
         subtitle={text.subtitle}
@@ -177,38 +177,40 @@ export default function CustomerImportPage() {
               <h2 className="text-lg font-semibold text-foreground">
                 {text.badRowsTitle} ({report.badRows.length})
               </h2>
-              <DataTable>
-                <TableHead>
-                  <tr>
-                    <Th>{text.columnRow}</Th>
-                    <Th>{text.columnName}</Th>
-                    <Th>{text.columnNumber}</Th>
-                    <Th>{text.columnArea}</Th>
-                    <Th>{text.columnPlan}</Th>
-                    <Th>{text.columnIssues}</Th>
-                  </tr>
-                </TableHead>
-                <tbody>
-                  {report.badRows.map((row) => (
-                    <tr key={row.rowNumber} className="hover:bg-surface-muted/40">
-                      <Td className="font-mono text-xs">{row.rowNumber}</Td>
-                      <Td className="font-medium text-foreground">{row.name || "—"}</Td>
-                      <Td className="font-mono text-xs">{row.whatsappNumber || "—"}</Td>
-                      <Td>{row.area || "—"}</Td>
-                      <Td>{row.plan || "—"}</Td>
-                      <Td>
-                        <div className="flex flex-col gap-1">
-                          {row.errors.map((issue, idx) => (
-                            <Badge key={idx} tone="danger">
-                              {issue}
-                            </Badge>
-                          ))}
-                        </div>
-                      </Td>
+              <Card>
+                <DataTable>
+                  <TableHead>
+                    <tr>
+                      <Th>{text.columnRow}</Th>
+                      <Th>{text.columnName}</Th>
+                      <Th>{text.columnNumber}</Th>
+                      <Th>{text.columnArea}</Th>
+                      <Th>{text.columnPlan}</Th>
+                      <Th>{text.columnIssues}</Th>
                     </tr>
-                  ))}
-                </tbody>
-              </DataTable>
+                  </TableHead>
+                  <tbody>
+                    {report.badRows.map((row) => (
+                      <tr key={row.rowNumber} className="hover:bg-surface-muted/40 transition-colors">
+                        <Td className="font-mono text-xs text-muted">{row.rowNumber}</Td>
+                        <Td className="font-medium text-foreground">{row.name || "—"}</Td>
+                        <Td className="font-mono text-xs text-muted">{row.whatsappNumber || "—"}</Td>
+                        <Td>{row.area || "—"}</Td>
+                        <Td>{row.plan || "—"}</Td>
+                        <Td>
+                          <div className="flex flex-col gap-1">
+                            {row.errors.map((issue, idx) => (
+                              <Badge key={idx} tone="danger">
+                                {issue}
+                              </Badge>
+                            ))}
+                          </div>
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </DataTable>
+              </Card>
             </section>
           )}
         </>

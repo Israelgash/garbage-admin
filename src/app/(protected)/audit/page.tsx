@@ -81,7 +81,7 @@ export default function AuditPage() {
   }, [typeFilter, actorFilter]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader title={text.title} subtitle={text.subtitle} />
 
       <Card>
@@ -110,16 +110,22 @@ export default function AuditPage() {
         </div>
       </Card>
 
-      {loading && <p className="text-sm text-muted">{text.loading}</p>}
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted animate-pulse-gentle">
+          <span className="h-3 w-3 rounded-full bg-surface-muted animate-shimmer" />
+          {text.loading}
+        </div>
+      )}
       <ErrorAlert message={error} />
       {!loading && !error && events.length === 0 && (
-        <Card>
+        <Card className="text-center py-8">
           <p className="text-sm text-muted">{text.empty}</p>
         </Card>
       )}
 
       {events.length > 0 && (
-        <DataTable>
+        <Card>
+          <DataTable>
           <TableHead>
             <tr>
               <Th>{text.columnWhen}</Th>
@@ -149,7 +155,8 @@ export default function AuditPage() {
               </tr>
             ))}
           </tbody>
-        </DataTable>
+          </DataTable>
+        </Card>
       )}
     </div>
   );

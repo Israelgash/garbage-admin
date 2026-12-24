@@ -7,7 +7,7 @@ import { STRINGS } from "@/lib/strings";
 
 export default function PlaceholderPage({ title }: { title: string }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
         title={title}
         actions={

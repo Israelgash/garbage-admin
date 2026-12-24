@@ -10,11 +10,14 @@ export type CustomerFilters = {
 export type CustomerData = {
   name: string;
   whatsappNumber: string;
+  phoneNumber?: string | null;
+  email?: string | null;
   address: string;
   areaId: string;
   planId: string;
   isActive: boolean;
   optedOut?: boolean;
+  portalStatus?: "PENDING_ACTIVATION" | "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 };
 
 const withNames = {
@@ -55,7 +58,10 @@ export function listWhatsappNumbers(companyId: string) {
   });
 }
 
-export function createMany(companyId: string, rows: CustomerData[]) {
+export function createMany(
+  companyId: string,
+  rows: (CustomerData & { customerCode: string })[],
+) {
   return db.customer.createMany({
     data: rows.map((row) => ({ companyId, ...row })),
   });
@@ -83,7 +89,7 @@ export function findStatementData(companyId: string, id: string) {
   });
 }
 
-export function create(companyId: string, data: CustomerData) {
+export function create(companyId: string, data: CustomerData & { customerCode: string }) {
   return db.customer.create({ data: { companyId, ...data }, include: withNames });
 }
 

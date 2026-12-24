@@ -180,9 +180,10 @@ export default function BillsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
         title={text.title}
+        subtitle="Create, view, and manage customer billing."
         actions={
           <Link href={ROUTES.plans} className={buttonClassName("secondary")}>
             {text.managePlans}
@@ -231,7 +232,7 @@ export default function BillsPage() {
       </Card>
 
       <Card>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-3">
           <FormField label={text.filterMonthLabel}>
             <div className="flex items-center gap-2">
               <Input
@@ -243,7 +244,7 @@ export default function BillsPage() {
                 <button
                   type="button"
                   onClick={() => setFilterMonth("")}
-                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                  className="shrink-0 text-xs font-medium text-primary hover:text-primary-hover hover:underline"
                 >
                   {text.allMonths}
                 </button>
@@ -273,21 +274,36 @@ export default function BillsPage() {
           </FormField>
 
           <FormField label={text.searchLabel}>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search customer"
+            />
           </FormField>
         </div>
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label={text.summaryBilled} value={formatMoney(summary.totalBilled)} />
-        <StatCard label={text.summaryCollected} value={formatMoney(summary.totalCollected)} />
-        <StatCard label={text.summaryBalance} value={formatMoney(summary.totalOutstanding)} />
+        <StatCard
+          label={text.summaryCollected}
+          value={formatMoney(summary.totalCollected)}
+        />
+        <StatCard
+          label={text.summaryBalance}
+          value={formatMoney(summary.totalOutstanding)}
+        />
       </div>
 
-      {loading && <p className="text-sm text-muted">{text.loading}</p>}
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted animate-pulse-gentle">
+          <span className="h-3 w-3 rounded-full bg-surface-muted animate-shimmer" />
+          {text.loading}
+        </div>
+      )}
       <ErrorAlert message={loadError} />
       {!loading && !loadError && bills.length === 0 && (
-        <Card>
+        <Card className="text-center py-8">
           <p className="text-sm text-muted">{text.empty}</p>
         </Card>
       )}
@@ -300,34 +316,43 @@ export default function BillsPage() {
               <Th>{text.columnArea}</Th>
               <Th>{text.columnPlan}</Th>
               <Th>{text.columnMonth}</Th>
-              <Th>{text.columnAmount}</Th>
-              <Th>{text.columnPaid}</Th>
-              <Th>{text.columnBalance}</Th>
+              <Th className="text-right">{text.columnAmount}</Th>
+              <Th className="text-right">{text.columnPaid}</Th>
+              <Th className="text-right">{text.columnBalance}</Th>
               <Th>{text.columnDueDate}</Th>
               <Th>{text.columnStatus}</Th>
-              <Th>{text.columnActions}</Th>
+              <Th className="text-right">{text.columnActions}</Th>
             </tr>
           </TableHead>
           <tbody>
             {bills.map((bill) => (
-              <tr key={bill.id} className="hover:bg-surface-muted/40">
+              <tr
+                key={bill.id}
+                className="hover:bg-surface-muted/40 transition-colors"
+              >
                 <Td className="font-medium text-foreground">{bill.customerName}</Td>
                 <Td>{bill.areaName}</Td>
                 <Td>{bill.planName}</Td>
                 <Td>{formatMonthLabel(bill.billingMonth)}</Td>
-                <Td className="font-mono tabular-nums">{formatMoney(bill.amount)}</Td>
-                <Td className="font-mono tabular-nums">{formatMoney(bill.paidAmount)}</Td>
-                <Td className="font-mono tabular-nums">{formatMoney(bill.balance)}</Td>
-                <Td className="font-mono text-xs">{bill.dueDate}</Td>
+                <Td className="font-mono tabular-nums text-muted text-right">
+                  {formatMoney(bill.amount)}
+                </Td>
+                <Td className="font-mono tabular-nums text-right">
+                  {formatMoney(bill.paidAmount)}
+                </Td>
+                <Td className="font-mono tabular-nums text-right">
+                  {formatMoney(bill.balance)}
+                </Td>
+                <Td className="font-mono text-xs text-muted">{bill.dueDate}</Td>
                 <Td>
                   <BillStatusBadge status={bill.status} />
                 </Td>
-                <Td>
-                  <div className="flex flex-wrap gap-3 font-medium">
+                <Td className="text-right">
+                  <div className="flex flex-wrap gap-2 font-medium">
                     {bill.balance > 0 && (
                       <Link
                         href={`${ROUTES.payments}?billId=${bill.id}`}
-                        className="text-primary hover:underline"
+                        className="text-primary hover:text-primary-hover hover:underline"
                       >
                         {text.recordPayment}
                       </Link>

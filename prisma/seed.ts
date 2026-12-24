@@ -64,9 +64,11 @@ async function main() {
       ? `${last} ${BUSINESS_SUFFIXES[i % BUSINESS_SUFFIXES.length]}`
       : `${FIRST_NAMES[i % FIRST_NAMES.length]} ${last}`;
     const area = areas[i % areas.length];
+    const customerCode = `CC-${new Date().getFullYear()}-${String(i + 1).padStart(6, "0")}`;
     await prisma.customer.create({
       data: {
         companyId: company.id,
+        customerCode,
         name,
         whatsappNumber: `+2609${String(70000000 + i * 1111).padStart(8, "0")}`,
         address: `Plot ${100 + i}, ${area.name}, Lusaka`,

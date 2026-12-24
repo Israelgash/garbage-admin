@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ErrorAlert } from "@/components/ui/Alert";
 import { Card, StatCard } from "@/components/ui/Card";
 import { DataTable, TableHead, Td, Th } from "@/components/ui/DataTable";
-import { buttonClassName, FormField, Input, Select } from "@/components/ui/FormControls";
+import { FormField, Input, Select } from "@/components/ui/FormControls";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { BillStatusBadge } from "@/components/ui/StatusBadge";
 import { currentMonthKey, formatMonthLabel } from "@/lib/dates";
@@ -115,11 +115,15 @@ export default function FinancePage() {
   const exportHref = `${API_ROUTES.finance}?${exportParams.toString()}`;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
         title={text.title}
+        subtitle="Track billing performance, collections, and overdue balances by area."
         actions={
-          <a href={exportHref} className={buttonClassName("primary")}>
+          <a
+            href={exportHref}
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-all"
+          >
             {text.exportCsv}
           </a>
         }
@@ -138,7 +142,7 @@ export default function FinancePage() {
                 <button
                   type="button"
                   onClick={() => setMonth("")}
-                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                  className="shrink-0 text-xs font-medium text-primary hover:text-primary-hover hover:underline"
                 >
                   {text.allMonths}
                 </button>
@@ -191,32 +195,45 @@ export default function FinancePage() {
       {byArea.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold text-foreground">{text.byAreaTitle}</h2>
-          <DataTable>
-            <TableHead>
-              <tr>
-                <Th>{text.columnArea}</Th>
-                <Th>{text.columnCount}</Th>
-                <Th>{text.columnBilled}</Th>
-                <Th>{text.columnCollected}</Th>
-                <Th>{text.columnOutstanding}</Th>
-                <Th>{text.columnOverdue}</Th>
-              </tr>
-            </TableHead>
-            <tbody>
-              {byArea.map((row) => (
-                <tr key={row.areaId} className="hover:bg-surface-muted/40">
-                  <Td className="font-medium text-foreground">{row.areaName}</Td>
-                  <Td className="font-mono tabular-nums">{row.billCount}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(row.billed)}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(row.collected)}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(row.outstanding)}</Td>
-                  <Td className="font-mono tabular-nums">
-                    {formatMoney(row.overdueAmount)} ({row.overdueCount})
-                  </Td>
+          <Card>
+            <DataTable>
+              <TableHead>
+                <tr>
+                  <Th>{text.columnArea}</Th>
+                  <Th className="text-right">{text.columnCount}</Th>
+                  <Th className="text-right">{text.columnBilled}</Th>
+                  <Th className="text-right">{text.columnCollected}</Th>
+                  <Th className="text-right">{text.columnOutstanding}</Th>
+                  <Th className="text-right">{text.columnOverdue}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </DataTable>
+              </TableHead>
+              <tbody>
+                {byArea.map((row) => (
+                  <tr
+                    key={row.areaId}
+                    className="hover:bg-surface-muted/40 transition-colors"
+                  >
+                    <Td className="font-medium text-foreground">{row.areaName}</Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {row.billCount}
+                    </Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {formatMoney(row.billed)}
+                    </Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {formatMoney(row.collected)}
+                    </Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {formatMoney(row.outstanding)}
+                    </Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {formatMoney(row.overdueAmount)} ({row.overdueCount})
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          </Card>
         </section>
       )}
 
@@ -224,64 +241,80 @@ export default function FinancePage() {
         <h2 className="text-lg font-semibold text-foreground">
           {text.billsTitle} ({bills.length})
         </h2>
-        {loading && <p className="text-sm text-muted">{text.loading}</p>}
+        {loading && (
+          <div className="flex items-center gap-2 text-sm text-muted animate-pulse-gentle">
+            <span className="h-3 w-3 rounded-full bg-surface-muted animate-shimmer" />
+            {text.loading}
+          </div>
+        )}
         <ErrorAlert message={error} />
         {!loading && !error && bills.length === 0 && (
-          <Card>
+          <Card className="text-center py-8">
             <p className="text-sm text-muted">{text.empty}</p>
           </Card>
         )}
 
         {bills.length > 0 && (
-          <DataTable>
-            <TableHead>
-              <tr>
-                <Th>{text.columnCustomer}</Th>
-                <Th>{text.columnArea}</Th>
-                <Th>{text.columnMonth}</Th>
-                <Th>{text.columnDueDate}</Th>
-                <Th>{text.columnBilled}</Th>
-                <Th>{text.columnCollected}</Th>
-                <Th>{text.columnOutstanding}</Th>
-                <Th>{text.columnStatus}</Th>
-                <Th>{text.columnActions}</Th>
-              </tr>
-            </TableHead>
-            <tbody>
-              {bills.map((bill) => (
-                <tr key={bill.id} className="hover:bg-surface-muted/40">
-                  <Td className="font-medium text-foreground">{bill.customerName}</Td>
-                  <Td>{bill.areaName}</Td>
-                  <Td>{formatMonthLabel(bill.billingMonth)}</Td>
-                  <Td className="font-mono text-xs">{bill.dueDate}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(bill.amount)}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(bill.paidAmount)}</Td>
-                  <Td className="font-mono tabular-nums">{formatMoney(bill.balance)}</Td>
-                  <Td>
-                    <BillStatusBadge status={bill.status} isOverdue={bill.isOverdue} />
-                  </Td>
-                  <Td>
-                    <div className="flex flex-wrap gap-3 font-medium">
-                      {bill.balance > 0 && (
-                        <Link
-                          href={`${ROUTES.payments}?billId=${bill.id}`}
-                          className="text-primary hover:underline"
-                        >
-                          {text.recordPayment}
-                        </Link>
-                      )}
-                      <Link
-                        href={`${ROUTES.customers}/${bill.customerId}/statement`}
-                        className="text-muted hover:text-foreground hover:underline"
-                      >
-                        {text.statement}
-                      </Link>
-                    </div>
-                  </Td>
+          <Card>
+            <DataTable>
+              <TableHead>
+                <tr>
+                  <Th>{text.columnCustomer}</Th>
+                  <Th>{text.columnArea}</Th>
+                  <Th>{text.columnMonth}</Th>
+                  <Th>{text.columnDueDate}</Th>
+                  <Th className="text-right">{text.columnBilled}</Th>
+                  <Th className="text-right">{text.columnCollected}</Th>
+                  <Th className="text-right">{text.columnOutstanding}</Th>
+                  <Th>{text.columnStatus}</Th>
+                  <Th className="text-right">{text.columnActions}</Th>
                 </tr>
-              ))}
-            </tbody>
-          </DataTable>
+              </TableHead>
+              <tbody>
+                {bills.map((bill) => (
+                  <tr
+                    key={bill.id}
+                    className="hover:bg-surface-muted/40 transition-colors"
+                  >
+                    <Td className="font-medium text-foreground">{bill.customerName}</Td>
+                    <Td>{bill.areaName}</Td>
+                    <Td>{formatMonthLabel(bill.billingMonth)}</Td>
+                    <Td className="font-mono text-xs text-muted">{bill.dueDate}</Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {formatMoney(bill.amount)}
+                    </Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {formatMoney(bill.paidAmount)}
+                    </Td>
+                    <Td className="font-mono tabular-nums text-right">
+                      {formatMoney(bill.balance)}
+                    </Td>
+                    <Td>
+                      <BillStatusBadge status={bill.status} isOverdue={bill.isOverdue} />
+                    </Td>
+                    <Td className="text-right">
+                      <div className="flex flex-wrap gap-2 font-medium">
+                        {bill.balance > 0 && (
+                          <Link
+                            href={`${ROUTES.payments}?billId=${bill.id}`}
+                            className="text-primary hover:text-primary-hover hover:underline"
+                          >
+                            {text.recordPayment}
+                          </Link>
+                        )}
+                        <Link
+                          href={`${ROUTES.customers}/${bill.customerId}/statement`}
+                          className="text-muted hover:text-foreground hover:underline"
+                        >
+                          {text.statement}
+                        </Link>
+                      </div>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          </Card>
         )}
       </section>
     </div>
