@@ -164,6 +164,27 @@ export default function CustomersPage() {
     }
   }
 
+  async function setPortalStatus(customer: CustomerRow, status: "PENDING_ACTIVATION" | "SUSPENDED") {
+    const label = status === "SUSPENDED" ? "suspend portal access" : "reset portal access";
+    if (!window.confirm(`Are you sure you want to ${label} for ${customer.name}?`)) return;
+    setActionError("");
+    try {
+      const res = await fetch(`${API_ROUTES.customers}/${customer.id}/portal-status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setActionError(data?.error ?? STRINGS.errors.server);
+        return;
+      }
+      setRefreshTick((t) => t + 1);
+    } catch {
+      setActionError(STRINGS.errors.network);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6 animate-fade-in">
       <PageHeader
@@ -315,6 +336,20 @@ export default function CustomersPage() {
                               className="text-muted hover:text-foreground hover:underline"
                             >
                               Revoke invite
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void setPortalStatus(customer, "SUSPENDED")}
+                              className="text-muted hover:text-foreground hover:underline"
+                            >
+                              Suspend portal
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void setPortalStatus(customer, "PENDING_ACTIVATION")}
+                              className="text-muted hover:text-foreground hover:underline"
+                            >
+                              Reset portal
                             </button>
                             <button
                               type="button"

@@ -30,6 +30,7 @@ export default async function PortalProtectedLayout({ children }: { children: Re
             ["/portal/payments", "Payments"],
             ["/portal/schedule", "Schedule"],
             ["/portal/statement", "Statement"],
+            ["/portal/notifications", "Notifications"],
             ["/portal/support", "Support"],
             ["/portal/profile", "Profile"],
           ].map(([href, label]) => (

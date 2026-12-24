@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, CreditCard, FileText, Phone, UserCircle2 } from "lucide-react";
+import { Bell, CalendarDays, CreditCard, FileText, Phone, UserCircle2 } from "lucide-react";
 import { Card, StatCard } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { getCustomerSession } from "@/lib/getCustomerSession";
@@ -75,6 +75,7 @@ export default async function PortalDashboardPage() {
             <Link href="/portal/payments" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><CreditCard className="h-4 w-4 text-primary" />View payments</Link>
             <Link href="/portal/schedule" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><CalendarDays className="h-4 w-4 text-primary" />Collection schedule</Link>
             <Link href="/portal/support" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><Phone className="h-4 w-4 text-primary" />Request support</Link>
+            <Link href="/portal/notifications" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><Bell className="h-4 w-4 text-primary" />Notifications</Link>
             <Link href="/portal/statement" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><FileText className="h-4 w-4 text-primary" />Download statement</Link>
             <Link href="/portal/profile" className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted/40 p-4 text-sm font-medium text-foreground hover:bg-surface-muted transition"><UserCircle2 className="h-4 w-4 text-primary" />View profile</Link>
           </div>
