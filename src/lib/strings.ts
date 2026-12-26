@@ -10,6 +10,7 @@ export const STRINGS = {
     submitting: "Logging in...",
     missingFields: "Enter your email and password.",
     invalid: "Wrong email or password.",
+    serverError: "Login service is unavailable right now. Please try again in a moment.",
     networkError: "Could not reach the server. Try again.",
   },
   dashboard: {

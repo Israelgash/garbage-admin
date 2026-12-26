@@ -28,7 +28,7 @@ export default function LoginPage() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => null);
-        setError(data?.error ?? STRINGS.login.invalid);
+        setError(data?.error ?? STRINGS.login.serverError);
         return;
       }
       router.push(ROUTES.dashboard);
